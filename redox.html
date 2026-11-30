@@ -318,11 +318,12 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       <summary><h2 id="how-h">How it works</h2></summary>
       <div class="fold-body">
     <ul class="how">
-      <li><b>Input.</b> The mineral&rsquo;s Gibbs energy of formation, measured, from twelve published databases. Every IMA mineral can be looked up by name. If it has no measured value, the energy is estimated from its IMA formula and flagged. For 440 minerals without oxygen (sulfides and their kin, alloys, carbides, nitrides, phosphides, silicides) it is instead an energy computed by density functional theory (OQMD and Materials Project databases), corrected against measured solids. The &plusmn; shows how far the value could be off.</li>
+      <li><b>Input.</b> The mineral&rsquo;s Gibbs energy of formation, measured, from OBIGT and eleven other published databases. Every IMA mineral can be looked up by name. A measurement of the mineral itself always wins and is used exactly as measured: if the databases measured it only at another composition or water content, the value is for that measured composition and says so; nothing is shifted to the ideal formula, and nothing is borrowed from another mineral. If the mineral was never measured, a computed (density functional theory) formation energy is offered where the Materials Project has an entry with the mineral&rsquo;s own observed structure and space group: the Materials Project value for that structure and OQMD&rsquo;s value for the same composition are both listed, and you pick one. Nothing is averaged or corrected; both are 0 K energies with no entropy term. Otherwise the mineral has no value. Nothing is estimated from the formula.</li>
+      <li><b>Plus-or-minus.</b> Only from the databases themselves: the calculation is run again with the lowest and the highest formation energy the databases list for the mineral, and the &plusmn; is how far the value moves. Where only one value is listed, and for computed energies, no &plusmn; is given. None is assumed.</li>
       <li><b>Reaction.</b> At the redox potential the partner sets, energy minimization finds the most stable products in water at your pH.</li>
       <li><b>Answer.</b> The gap between the mineral and the partner on the redox ladder, in volts and in kJ per mole of electrons. YES is colored by the energy per mole of partner reaction (at least two electrons): green at 20 kJ or more (the cost of moving one ion across a membrane, Schink 1997), yellow from 10 to 20 (the lowest microbes are seen living on, Hoehler et al. 2001), red under 10.</li>
       <li><b>Electrons only.</b> Energy a mineral releases just by sitting in water (dissolving, hydrating, turning into a more stable form), with every element keeping its oxidation state, is not redox energy. It is reported on its own and left out of every value here.</li>
-      <li><b>Rank.</b> The same calculation against O<sub>2</sub> only. Size: how far the mineral&rsquo;s redox boundary sits below O<sub>2</sub>, in kJ per mole of electrons (96.485 &times; the gap in volts). Sign: positive if the mineral is the reduced side of that boundary (O<sub>2</sub> oxidizes it), negative if it is the oxidized side. A metal and its oxide share one boundary and get opposite signs.</li>
+      <li><b>Rank.</b> The same calculation against O<sub>2</sub> only. Size: how far the mineral&rsquo;s redox boundary sits below O<sub>2</sub>, in kJ per mole of electrons (96.485 &times; the gap in volts). Sign: positive if the mineral is the reduced side of that boundary (O<sub>2</sub> oxidizes it), negative if it is the oxidized side. Zero if neither O<sub>2</sub> nor H<sub>2</sub> changes the mineral in water.</li>
       <li><b>Limit.</b> Thermodynamics only. It does not say an organism has the enzymes, or that the reaction is fast.</li>
     </ul>
     <p class="fine" id="db-info"></p>
@@ -340,7 +341,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       <button type="button" id="copy-csv" class="quiet">Copy CSV</button>
       <span id="csv-status" class="hint"></span>
     </div>
-    <p class="hint" id="csv-hint" hidden>The &plusmn; is the error of the value. The CSV has one signed redox value per mineral against O<sub>2</sub>, the same value in volts, its &plusmn;, the value against H<sub>2</sub> where H<sub>2</sub> reduces the mineral, and where each came from.</p>
+    <p class="hint" id="csv-hint" hidden>The &plusmn; is the spread between the databases that list the mineral; it is left out where only one value is listed. The CSV has one signed redox value per mineral against O<sub>2</sub>, the same value in volts, its &plusmn;, the value against H<sub>2</sub> where H<sub>2</sub> reduces the mineral, and where each came from.</p>
     <label for="csvbox" class="hint" id="csvbox-label" hidden>CSV text, ready to select and copy</label>
     <textarea id="csvbox" readonly></textarea>
     <div class="coderun"><button type="button" id="run-all">Run every IMA mineral</button><span class="hint" id="code-run-status">Runs the code below on every IMA mineral. The code prints out while it works, then the list above fills in.</span></div>
@@ -349,7 +350,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   <details class="fold" id="code">
     <summary><h2 id="code-h">The code behind the numbers</h2></summary>
     <div class="fold-body">
-    <p class="fine">Every value on this page comes from the three files below, which run in your browser: one computes the redox value of a species, one estimates formation energies that were never measured, and one decides which formation energy a mineral gets. The listing is loaded from the files the page is running, so it is always the current code. Wherever a line does arithmetic, the line above it, in yellow and marked ##, gives the same equation in ordinary notation.</p>
+    <p class="fine">Every value on this page comes from the three files below, which run in your browser: one computes the redox value of a species, one reads oxidation states from IMA formulas (its formula model is no longer used for any value), and one decides which formation energy a mineral gets. The listing is loaded from the files the page is running, so it is always the current code. Wherever a line does arithmetic, the line above it, in yellow and marked ##, gives the same equation in ordinary notation.</p>
     <div class="chips" id="code-files"></div>
     <div class="codehead"><span class="hint" id="code-what"></span></div>
     <div class="chips" id="code-fns"></div>
@@ -360,14 +361,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   <a class="back" href="/" style="margin-top:1.4rem">← back to the homepage</a>
 </main>
 
-<script src="redox/engine.js?v=20261125e"></script>
-<script src="redox/estimator.js?v=20261125e"></script>
-<script src="redox/minerals.js?v=20261125e"></script>
-<script src="redox/partners.js?v=20261125e"></script>
+<script src="redox/engine.js?v=20261125f"></script>
+<script src="redox/estimator.js?v=20261125f"></script>
+<script src="redox/minerals.js?v=20261125f"></script>
+<script src="redox/partners.js?v=20261125f"></script>
 <script>
 (function () {
   "use strict";
-  var VER = "20261125e";            // changed with every release, so that a browser never mixes old and new files
+  var VER = "20261125f";            // changed with every release, so that a browser never mixes old and new files
   var MR = window.MineralRedox, MD = window.MineralData;
   var $ = function (id) { return document.getElementById(id); };
   // The calculation lives in three files: engine.js (the redox value), estimator.js (formation energies never measured) and
@@ -375,7 +376,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   // and conditions belong to minerals.js, and the page keeps its own settings on the same object.
   var S = MD.S;
   S.pick = null; S.batch = null; S.downloads = null; S.asked = false; S.partner = "O2"; S.named = Object.create(null);
-  var plain = MD.plain, norm = MD.norm, count = MD.count, cond = MD.cond, loadLibrary = MD.loadLibrary, loadIma = MD.loadIma, loadCross = MD.loadCross, loadComputed = MD.loadComputed, crossOf = MD.crossOf, imaFind = MD.imaFind, lookup = MD.lookup, sameCompound = MD.sameCompound, imaHits = MD.imaHits, apart = MD.apart, oneFor = MD.oneFor, fallback = MD.fallback, placeholder = MD.placeholder, shifted = MD.shifted, scoreOf = MD.scoreOf, rangeOf = MD.rangeOf, uEff = MD.uEff, errOf = MD.errOf, ownErr = MD.ownErr, refErr = MD.refErr, withH2 = MD.withH2;
+  var plain = MD.plain, norm = MD.norm, count = MD.count, cond = MD.cond, loadLibrary = MD.loadLibrary, loadIma = MD.loadIma, loadCross = MD.loadCross, loadComputed = MD.loadComputed, crossOf = MD.crossOf, imaFind = MD.imaFind, lookup = MD.lookup, sameCompound = MD.sameCompound, imaHits = MD.imaHits, apart = MD.apart, oneFor = MD.oneFor, fallback = MD.fallback, placeholder = MD.placeholder, shifted = MD.shifted, scoreOf = MD.scoreOf, rangeOf = MD.rangeOf, errOf = MD.errOf, spanOf = MD.spanOf, withH2 = MD.withH2;
   var STORE_USER = "mineral-redox-user-species", STORE_STATE = "mineral-redox-state";
   var SHOW_MISSING = 300;
 
@@ -531,8 +532,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var e1 = r.hits.length && r.by !== "formula" ? imaFind(text) : null, one = e1 && e1.formula ? oneFor(e1, r.hits) : null, flags1 = [];
     if (one) {                                   // an IMA mineral: one value, for its ideal formula
       sp = one.sp; flags1 = one.flags || [];
-      if (one.basis === "moved") info = { basis: "moved", how: one.how, u: one.u, flags: flags1, formula: e1.formula, from: one.from };
-      else if (one.fb) { info = one.fb; info.flags = flags1; }
+      if (one.fb) { info = one.fb; info.flags = flags1; }
       if (e1.note && r.hits.indexOf(sp) < 0) info.flags = info.flags.concat(["IMA formula " + e1.ima + ": " + e1.note]);
     }
     if (r.hits.length > 1 || one && r.hits.indexOf(one.sp) < 0) {
@@ -545,8 +545,17 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     } else if (r.hits.length && r.by !== "formula" && sp.name.toLowerCase() !== text.toLowerCase()) {
       $("polymorphs").innerHTML = '<p class="hint">The database lists this as <b>' + esc(sp.name) + "</b>.</p>";
     }
-    if (sp.lib) info = { basis: "library", u: sp.lib.u, flags: flags1, formula: sp.formula, lib: sp.lib };
-    else if (!info && crossOf(sp)) info = { basis: "measured", u: crossOf(sp).u, flags: flags1, formula: sp.formula, cross: crossOf(sp) };
+    if (sp.lib) info = { basis: "library", span: spanOf(sp), flags: flags1, formula: sp.formula, lib: sp.lib };
+    else if (!info && crossOf(sp)) info = { basis: "measured", span: spanOf(sp), flags: flags1, formula: sp.formula, cross: crossOf(sp) };
+    if (info && info.basis === "dft" && info.dft) {            // two computed sources: the user picks, nothing is averaged
+      var D0 = info.dft, pick = function (id, label, src) {
+        return '<button type="button" class="chip" data-dft="' + id + '" aria-pressed="' + (info.dftSource === id) + '"' + (src ? "" : " disabled") + ">" + label +
+          (src ? " " + signed(src.G, 1) + " kJ/mol" : ": no entry") + "</button>";
+      };
+      $("polymorphs").innerHTML = '<div class="row"><span class="hint">Computed formation energy from:</span><div class="chips">' +
+        pick("mp", "Materials Project, this structure (" + esc(D0.mp.id) + ", " + esc(D0.mp.group) + "):", D0.mp) +
+        pick("oqmd", "OQMD, lowest entry of this composition:", D0.oqmd) + "</div></div>";
+    }
     var c = cond(), res, pairs;
     try {
       res = MR.analyze(sp, c);
@@ -558,7 +567,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       return;
     }
     var chosen = pairs.filter(function (p) { return p && p.partner.id === S.partner; })[0];
-    if (info) info.range = rangeOf(sp, info.u, res, c);
+    if (info) info.range = rangeOf(sp, info.span, res, c);
     var wasOpen = $("result").querySelector("details.working"); wasOpen = !!(wasOpen && wasOpen.open);      // an open calculation stays open
     renderVerdict(sp, chosen, res, c, info);
     try { $("result").insertAdjacentHTML("beforeend", working(sp, res, c, info)); } catch (err) { /* the panel is an extra: never let it break the answer */ }
@@ -584,7 +593,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var basis = sp.ref === "user" ? "user" : info ? info.basis : "measured", steps = [], est = info && info.est;
     // 1. the input
     var from = basis === "estimate" ? "It has no measured value. It was estimated from the formula by " + fnLink("estimator", "estimate") + ", called from " + fnLink("minerals", "fallback") + "."
-      : basis === "dft" ? "It has no measured value. It is a computed energy (density functional theory, " + esc(info.dft ? info.dft.table : "OQMD") + "), corrected against measured solids and read from computed_energies.csv by " + fnLink("minerals", "fallback") + "."
+      : basis === "dft" ? "It has no measured value. It is a computed (density functional theory) formation energy, read from computed_energies.csv by " + fnLink("minerals", "fallback") + ", from the source picked above."
+      : basis === "spelling" ? "It is the measured value of this mineral, listed in the database as " + esc(info.twin) + ", found by " + fnLink("minerals", "fallback") + "."
       : basis === "proxy" ? "It is the measured value of a mineral with the same formula, found by " + fnLink("minerals", "fallback") + "."
       : basis === "moved" ? "It is a measured value brought to the ideal formula by " + fnLink("minerals", "oneFor") + "."
       : basis === "element" ? "An element in its reference state: zero by definition."
@@ -598,15 +608,13 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
         (est.dH !== null && est.S !== null && Math.abs(est.dG - sp.G) < 0.01 ? ": Δ<sub>f</sub>H " + num(est.dH, 1) + " kJ/mol and entropy " + num(est.S, 1) + " J/mol/K, which give the Δ<sub>f</sub>G above" : "") + ".</div>";
     }
     if (basis === "dft" && info.dft) {
-      var D = info.dft, part = Math.round(D.E * 96.485 * D.atoms * 10) / 10;
-      // ## ΔfG = E × 96.485 × atoms + correction per element + entropy term
-      blocksText = '<div class="calc">computed formation energy' + (D.table.indexOf(" and ") > 0 ? ", mean of the two databases" : "") + ": " + signed(D.E, 6) + " eV per atom" +
-        (D.above > 0 ? " (the entry lay " + num(D.above, 2) + " kJ per mole of atoms above the most stable mixture of other computed compounds; a mineral that exists is taken to be no less stable than that mixture)" : "") +
-        "<br>× 96.485 × " + cf(D.atoms) + " atoms = " + signed(part, 1) + " kJ/mol<br>correction per element, fitted to measured solids: " + signed(D.fix, 1) +
-        "<br>entropy term (from a heat to a Gibbs energy at 25 °C): " + signed(D.entropy, 1) +
-        "<br>Δ<sub>f</sub>G = " + signed(part, 1) + " " + (D.fix < 0 ? "− " + num(-D.fix, 1) : "+ " + num(D.fix, 1)) + " " + (D.entropy < 0 ? "− " + num(-D.entropy, 1) : "+ " + num(D.entropy, 1)) +
-        " = " + signed(D.G, 1) + " kJ/mol, give or take " + num(D.u, 1) + " (the 68 % error of this method on measured solids, per atom, times the atoms)" +
-        (D.match ? "<br>Materials Project entry " + esc(D.mpId) + ", space group " + esc(D.mpGroup) + ": " + esc(D.match) : "") + "</div>";
+      var D = info.dft, line1 = function (label, src) {
+        // ## ΔfE = E × 96.485 × atoms        (0 K; no correction and no entropy term are added)
+        return label + ": " + signed(src.E, 6) + " eV per atom × 96.485 × " + cf(D.atoms) + " atoms = " + signed(src.G, 1) + " kJ/mol";
+      };
+      blocksText = '<div class="calc">' + line1("Materials Project entry " + esc(D.mp.id) + " (space group " + esc(D.mp.group) + ", this mineral's observed structure)", D.mp) +
+        (D.oqmd ? "<br>" + line1("OQMD, lowest-energy entry of this composition (structure not checked)", D.oqmd) : "<br>OQMD: no entry for this composition") +
+        "<br>used here: " + (info.dftSource === "oqmd" ? "OQMD" : "Materials Project") + ". Both are 0 K formation energies; no entropy term is added, so this is not a Gibbs energy at 25 °C. Nothing is averaged or corrected.</div>";
     }
     steps.push("<b>The mineral and its formation energy</b>" + fmtFormula(sp.formula) + ", Δ<sub>f</sub>G = " + e3(sp.G) + " kJ/mol. " + from + blocksText +
       '<div class="by">' + fnLink("engine", "parseFormula") + " reads the formula into atoms; " + fnLink("engine", "makeSpecies") + " stores them with the charge and ω, the summed oxidation numbers of everything except O and H (ω = charge + 2 × O − H).</div>");
@@ -685,14 +693,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       '<div class="by">' + fnLink("engine", "analyze") + (ok ? " returned " + signed(scoreOf(res), 4) + ": the steps above reproduce it." : " returned " + signed(scoreOf(res), 4) + ", which these steps do not reproduce. Please report this mineral.") + "</div>");
     // 8. the plus-or-minus
     if (info && (res.fuel || res.oxidant || res.deep)) {
-      var own = ownErr(info.u, res, info.range), ref = refErr(res, res.fuel ? "fuel" : res.oxidant ? "oxidant" : "deep");
-      steps.push("<b>The ±</b>Two errors go into it. " +
-        (info.range && info.u > 0 ? "The mineral's own: the whole calculation is run twice more with Δ<sub>f</sub>G moved by its uncertainty, " + Math.round(info.u * 10) / 10 + " kJ/mol, down and up." : "The mineral's own formation energy adds nothing here.") +
-        " The reference data: every species the mineral turns into has an uncertainty too (the spread between databases for a solid, " + MD.REF_AQ + " kJ/mol assumed for a dissolved species or gas)." +
-        '<div class="calc">' + (info.range && info.u > 0 ? "lower: " + signed(info.range.lo, 4) + "<br>higher: " + signed(info.range.hi, 4) + "<br>" +
-          (info.range.flip ? "the two runs end on a different reaction, so this part is taken on this reaction alone: ± of Δ<sub>f</sub>G ÷ electrons = " : "± from the mineral = the larger change = ") + num(own, 4) + "<br>" : "± from the mineral = 0<br>") +
-        "± from the reference data = " + num(ref, 4) + "<br>± = √(" + num(own, 4) + "² + " + num(ref, 4) + "²) = " + num(errOf(info.u, res, info.range), 4) + " kJ per mol e<sup>−</sup></div>" +
-        '<div class="by">' + fnLink("minerals", "rangeOf") + " " + fnLink("minerals", "refErr") + " " + fnLink("minerals", "errOf") + "</div>");
+      var spanTxt = info.span ? info.span.list.map(function (x) { return esc(x.db) + " " + num(x.G, 1); }).join("; ") : "";
+      steps.push("<b>The ±</b>" + (info.span
+        ? "It comes only from the databases that list this mineral (" + spanTxt + " kJ/mol). The whole calculation is run again with the lowest and with the highest of those values; the ± is how far the value moves. The species it turns into carry no stated error in the databases, so they add nothing." +
+          '<div class="calc">with ' + num(info.span.lo, 1) + ": " + signed(info.range ? info.range.lo : NaN, 4) + "<br>with " + num(info.span.hi, 1) + ": " + signed(info.range ? info.range.hi : NaN, 4) + "<br>" +
+          (info.range && info.range.flip ? "the two runs end on different reactions, so no ± is given: the databases do not settle the answer"
+            : "± = the larger change = " + num(errOf(info.span, res, info.range), 4) + " kJ per mol e<sup>−</sup>") + "</div>" +
+          '<div class="by">' + fnLink("minerals", "rangeOf") + " " + fnLink("minerals", "errOf") + "</div>"
+        : (basis === "dft" ? "No ± is given for a computed energy. The other source is listed above instead." : "Only one value is listed for this formation energy, so no ± is given. None is assumed.")));
     }
     return wrap(steps, ok);
     function wrap(list, good) {
@@ -714,8 +722,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     estimator: { label: "estimator.js", what: "the formation energy of a mineral that was never measured", src: "redox/estimator.js",
       fns: [["blocks", "splits a formula into building blocks"], ["core", "adds up the fitted block energies"], ["estimate0", "blocks to a formation energy"], ["estimate", "the estimate, with organic and halide cases"]] },
     minerals: { label: "minerals.js", what: "which formation energy a mineral gets", src: "redox/minerals.js",
-      fns: [["lookup", "finds a name or formula in the databases"], ["sameCompound", "is a database entry this mineral?"], ["oneFor", "one entry per mineral, for its ideal formula"],
-            ["loadComputed", "reads the computed energies"], ["fallback", "when nothing is measured under the name"], ["resolve", "a list of names to a list of species"], ["evaluate", "runs the engine on the list"], ["rangeOf", "the plus-or-minus from the mineral's own formation energy"], ["refErr", "the plus-or-minus from the reference data"], ["errOf", "the two combined"], ["withH2", "the value against H2"]] } };
+      fns: [["lookup", "finds a name or formula in the databases"], ["sameCompound", "is a database entry this mineral?"], ["oneFor", "one entry per mineral, as measured"],
+            ["loadComputed", "reads the computed energies"], ["fallback", "when nothing is measured under the name"], ["resolve", "a list of names to a list of species"], ["evaluate", "runs the engine on the list"], ["spanOf", "the values the databases list"], ["rangeOf", "the value with the lowest and the highest of them"], ["errOf", "the plus-or-minus, or none"], ["withH2", "the value against H2"]] } };
   var codeText = {}, codeShown = null;
   function codeLoad(id) {
     if (codeText[id] !== undefined) return Promise.resolve(codeText[id]);
@@ -930,14 +938,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   function missing(text, r, fb) {
     var msg, calm = fb && fb.shape && fb.shape.inert;
     if (calm) {
-      msg = "<b>" + esc(text) + "</b> has no measured formation energy and cannot be estimated (" + esc(fb.reason) +
+      msg = "<b>" + esc(text) + "</b> has no measured or structure-based formation energy (" + esc(fb.reason) +
         "). Its number is 0 all the same: none of its elements gains or loses electrons in water, so no formation energy is needed.";
     } else if (fb) {
-      msg = "<b>" + esc(text) + "</b> has no measured formation energy and cannot be estimated (" + esc(fb.reason) + ")." +
+      msg = "<b>" + esc(text) + "</b> has no measured or structure-based formation energy (" + esc(fb.reason) + ")." +
         (fb.shape ? " From its formula it would be " + (fb.shape.fuel ? "a fuel that gives up " + count(fb.shape.fuel) : "an oxidant that takes " + count(fb.shape.oxidant)) +
           " electrons per formula unit, but the number itself needs a formation energy." : "");
     } else {
-      msg = "<b>" + esc(text) + "</b> is not in the database. Give its formula and the calculator will work from a measured mineral of the same formula, or from an estimate. If you typed a formula, check the capitals: FeS2, not fes2.";
+      msg = "<b>" + esc(text) + "</b> is not in the database. Give its formula and the calculator will use a computed energy if one exists on an observed structure with the right formula. If you typed a formula, check the capitals: FeS2, not fes2.";
     }
     $("result").innerHTML = '<div class="panel stack"><div class="' + (calm ? "note" : "error") + '">' + msg + "</div>" +
       addForm(r.readable ? "" : text, r.readable ? text : "", false) + "</div>";
@@ -977,33 +985,21 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     }
     var banner = "";
     if (info) {
-      var ue = uEff(info.u, res), held = info.u > 0 && ue === 0;
-      var uV = pr.volts !== null ? ue / pr.electrons / MR.F : null;
-      var uG = (info.u < 10 ? info.u.toFixed(1) : Math.round(info.u)) + " kJ/mol";
-      // the give-or-take of this reaction, per electron: the formation energy's own uncertainty shared among the electrons that move
-      var pmE = uV !== null ? "\u00b1" + (uV * MR.F).toFixed(1) + " kJ per mol e<sup>\u2212</sup> (\u00b1" + uV.toFixed(3) + " V)" : "";
-      var pm = held ? "That does not reach the value, which is set by what the mineral turns into in water"
-        : uV !== null ? "On this reaction that comes to " + pmE : "\u00b1" + uG;
-      var open = uV !== null && uV >= pr.volts;
-      var L = info.lib, X = info.cross, text;
-      if (X) text = pr.volts === null || held ? "" : pmE + (X.ind > 1 ? ": the spread between " + X.n + " databases." : ": the usual gap between databases.");
-      else if (L) text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol from " + esc(L.db) +
-        (L.n > 1 ? " (" + L.n + " databases list it)" : "") + (L.evaluated ? "" : ", an older compilation") + ". " + pm + ".";
-      else if (info.basis === "moved" && info.how === "water") text = "Measured by solubility as " + esc(info.from.name) + ", " + fmtFormula(info.from.formula) + " (" + esc(info.from.lib.db) +
-        "). A solubility does not depend on how much water the formula is written with, so the water of the ideal formula is counted as liquid water: \u0394<sub>f</sub>G " +
-        num(sp.G, 1) + " kJ/mol. " + (uV !== null || held ? pm + "." : "");
-      else if (info.basis === "moved") text = "Measured at a nearby composition: " + esc(info.from.name) + ", " + fmtFormula(info.from.formula) + ", \u0394<sub>f</sub>G " + num(info.from.G, 1) +
-        " kJ/mol. Moved to the ideal formula with the formula model: \u0394<sub>f</sub>G " + num(sp.G, 1) + " \u00b1 " + Math.round(info.u) + " kJ/mol. " + (uV !== null || held ? pm + "." : "");
-      else if (info.basis === "element") text = "Native element: its formation energy is zero by definition.";
-      else text = (info.basis === "proxy" ? "<b>No measurement under this name.</b> " : "<b>No measured formation energy.</b> ") + (info.basis === "proxy"
-          ? "Using " + esc(info.twin) + ", which has the same formula. " + pm + "."
-          : info.basis === "dft" ? "Computed by density functional theory (" + esc(info.dft ? info.dft.table : "OQMD") + ") and corrected against measured solids: \u0394<sub>f</sub>G " +
-            num(sp.G, 1) + " \u00b1 " + (info.u >= 5 ? Math.round(info.u) : info.u.toFixed(1)) + " kJ/mol. " + (uV !== null || held ? pm + "." : "")
-          : "Estimated from the formula: \u0394<sub>f</sub>G " + (info.u >= 5 ? num(Math.round(sp.G), 0) : num(sp.G, 1)) + " \u00b1 " +
-            (info.u >= 5 ? Math.round(info.u) : info.u.toFixed(1)) + " kJ/mol. " + (uV !== null || held ? pm + "." : "")) +
-        (pr.volts === null && !held && info.range && info.range.flip ? " A better value could change this answer." : "") +
-        info.flags.map(function (f) { return " " + esc(f.charAt(0).toUpperCase() + f.slice(1)) + "."; }).join("");
-      banner = text ? '<div class="' + (open || !X ? "note" : "fine") + '">' + text + (open ? " <b>That is as large as the gap, so the answer is open.</b>" : "") + "</div>" : "";
+      // What the formation energy is, where it is from, and the values each database lists: data only, no assumed error.
+      var spanList = info.span ? info.span.list.map(function (x) { return esc(x.db) + " " + num(x.G, 1); }).join("; ") : "";
+      var spread = info.span ? " Databases listing it: " + spanList + " kJ/mol." : " Only one value is listed, so no \u00b1 is given.";
+      var L = info.lib, text;
+      if (info.basis === "element") text = "Native element: its formation energy is zero by definition.";
+      else if (info.basis === "dft") text = "<b>No measured formation energy.</b> Computed (density functional theory): " + (info.dftSource === "oqmd"
+          ? "OQMD, lowest-energy entry of this composition, structure not checked"
+          : "Materials Project entry " + esc(info.dft.mp.id) + ", this mineral\u2019s observed structure (space group " + esc(info.dft.mp.group) + ")") +
+        ", \u0394<sub>f</sub>E " + num(sp.G, 1) + " kJ/mol at 0 K, no entropy term. Pick the source above.";
+      else if (info.basis === "spelling") text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol, listed in the database as " + esc(info.twin) + "." + spread;
+      else text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol" + (L ? " from " + esc(L.db) + (L.evaluated ? "" : ", an older compilation") : "") + "." + spread;
+      text += (info.range && info.range.flip ? " The databases disagree enough to change which reaction applies." : "") +
+        (info.flags || []).filter(function (f) { return info.basis !== "dft" || !/^computed \(DFT\)/.test(f); })
+          .map(function (f) { return " " + esc(f.charAt(0).toUpperCase() + f.slice(1)) + "."; }).join("");
+      banner = '<div class="' + (info.basis === "measured" || info.basis === "library" ? "fine" : "note") + '">' + text + "</div>";
     }
     var zAttr = pr.zone ? ' data-z="' + pr.zone + '"' : "";
     var sd = res.fuel || res.oxidant || res.deep, sE = sd ? sd.E : null;
@@ -1014,12 +1010,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       : res.number > 0 ? " A stronger oxidant than O<sub>2</sub>: it can take electrons from water."
       : " Oxidized side: O<sub>2</sub> does nothing to it.";
     var unset = !!(info && info.range && info.range.flip);            // sign not settled: two candidate values, not a plus-or-minus
-    var spm = sd ? errOf(info ? info.u : 0, res, info && info.range) : 0;      // the error of the redox value itself
-    var alt = "", h2 = withH2(res, info ? info.u : 0, info && info.range);
+    var spm = sd && info ? errOf(info.span, res, info.range) : null;      // the ± of the value: from the databases' own spread, or none
+    var alt = "", h2 = withH2(res, info && info.span, info && info.range);
     var scoreLine = (blind ? '<p class="score">No redox value: there is ' + esc(blind.replace(/, so .*$/, "")) + ".</p>"
-      : '<p class="score">Redox value against O<sub>2</sub>: <b>' + score + "</b>" + (sd ? " \u00b1 " + pmText(spm) : "") + " kJ per mol e<sup>−</sup>" +
-        (sd ? " = <b>" + signed(res.number / MR.F, 3) + "</b>" + " \u00b1 " + (spm / MR.F > 0 && spm / MR.F < 0.0005 ? "<0.001" : (spm / MR.F).toFixed(3)) + " <b>V</b>" + alt + "." : ".") + side + "</p>" +
-        (h2 ? '<p class="score">Redox value against H<sub>2</sub>: <b>' + signed(h2.v, 1) + "</b>" + " \u00b1 " + pmText(h2.pm) + " kJ per mol e<sup>−</sup>. H<sub>2</sub> reduces it.</p>" : "")) +
+      : '<p class="score">Redox value against O<sub>2</sub>: <b>' + score + "</b>" + (sd && spm !== null ? " \u00b1 " + pmText(spm) : "") + " kJ per mol e<sup>−</sup>" +
+        (sd ? " = <b>" + signed(res.number / MR.F, 3) + "</b>" + (spm !== null ? " \u00b1 " + (spm / MR.F > 0 && spm / MR.F < 0.0005 ? "<0.001" : (spm / MR.F).toFixed(3)) : "") + " <b>V</b>" + alt + "." : ".") + side +
+        (sd && spm === null && !(info && (info.range && info.range.flip || info.basis === "element" || info.basis === "dft")) ? " No \u00b1: only one value is listed for its formation energy." : "") +
+        (sd && info && info.basis === "dft" ? " No \u00b1 for a computed energy: the other source is listed above." : "") + "</p>" +
+        (h2 ? '<p class="score">Redox value against H<sub>2</sub>: <b>' + signed(h2.v, 1) + "</b>" + (h2.pm !== null ? " \u00b1 " + pmText(h2.pm) : "") + " kJ per mol e<sup>−</sup>. H<sub>2</sub> reduces it.</p>" : "")) +
       (unset ? '<p class="score">Its formation energy is not known well enough to settle which reaction applies: ' + esc(unsettled(info.range).replace(/^(sign|class) not settled: /, "")) + ".</p>" : "") +
       (res.breakdown && res.breakdown.dG < -1 ? '<p class="score">Left on its own in water it turns into ' + esc(res.breakdown.products.map(function (q) { return q[0].name; }).join(", ")) +
         (info && placeholder(info.flags) ? " with no electrons moving. That is not a redox change, so its energy is not counted."
@@ -1151,7 +1149,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     $("numbers-out").innerHTML = '<div class="stack"><div class="headline"><span class="bignum">' +
       (res.role === "inert" && !res.deep ? "0" : signed(res.number, 1)) + '</span><span class="pm">kJ per mol e<sup>−</sup> = ' +
       (res.role === "inert" && !res.deep ? "0" : signed(res.number / MR.F, 3)) + " V</span>" +
-      (info && (res.fuel || res.oxidant || res.deep) ? '<span class="pm">\u00b1' + pmText(errOf(info.u, res, info.range)) + "</span>" : "") +
+      (info && (res.fuel || res.oxidant || res.deep) && errOf(info.span, res, info.range) !== null ? '<span class="pm">\u00b1' + pmText(errOf(info.span, res, info.range)) + "</span>" : "") +
       '<span class="pill" data-v="role">' + res.role + "</span>" +
       '<span class="hint">' + esc(sp.name) + ", pH " + S.pH + ", dissolved species " + solutesText() + ". " + why + "</span></div>" +
       (tiles ? '<div class="two">' + tiles + "</div>" : "") + notes + "</div>";
@@ -1241,14 +1239,19 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var done = b.rows.filter(function (r) { return r.status === "computed"; });
     var none = b.rows.filter(function (r) { return r.status === "no data"; });
     var failed = b.rows.filter(function (r) { return r.status === "not computed"; });
-    var counts = { fuel: 0, oxidant: 0, inert: 0 }, basis = { measured: 0, library: 0, moved: 0, proxy: 0, dft: 0, estimate: 0, inert: 0, element: 0 };
-    done.forEach(function (r) { counts[r.inertOnly ? "inert" : r.res.role]++; basis[r.basis || "measured"]++; });
+    var counts = { fuel: 0, oxidant: 0, inert: 0 }, basis = { measured: 0, library: 0, spelling: 0, moved: 0, proxy: 0, dft: 0, estimate: 0, inert: 0, element: 0 }, asMeasured = 0;
+    done.forEach(function (r) {
+      counts[r.inertOnly ? "inert" : r.res.role]++; basis[r.basis || "measured"]++;
+      if ((r.flags || []).some(function (f) { return /^measured as /.test(f); })) asMeasured++;
+    });
     $("batch-status").innerHTML = "<b>" + done.length + "</b> computed at pH " + b.pH + ", dissolved species " + solutesText() + ": " +
       plural(counts.fuel, "fuel") + ", " + plural(counts.oxidant, "oxidant") + ", " + counts.inert + " inert. Basis: <b>" + basis.measured + "</b> measured" +
       (basis.library ? ", <b>" + basis.library + "</b> measured in another database" : "") +
+      (basis.spelling ? ", <b>" + basis.spelling + "</b> measured, listed in a database under another spelling" : "") +
+      (asMeasured ? " (<b>" + asMeasured + "</b> of the measured ones were measured only at another composition or water content and are computed for that measured formula)" : "") +
       (basis.moved ? ", <b>" + basis.moved + "</b> measured at another water content or a nearby composition and brought to the ideal formula" : "") +
       (basis.proxy ? ", <b>" + basis.proxy + "</b> from a measured mineral of the same formula" : "") +
-      (basis.dft ? ", <b>" + basis.dft + "</b> computed by density functional theory" : "") +
+      (basis.dft ? ", <b>" + basis.dft + "</b> computed by density functional theory (" + (S.dft === "oqmd" ? "OQMD where it has an entry" : "Materials Project") + ", 0 K, no entropy term)" : "") +
       (basis.estimate ? ", <b>" + basis.estimate + "</b> estimated from the formula" : "") +
       (basis.element ? ", <b>" + basis.element + "</b> native elements" : "") +
       (basis.inert ? ", <b>" + basis.inert + "</b> inert whatever their formation energy" : "") + "." +
@@ -1267,13 +1270,13 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       }
       var sp = r.sp, res = r.res, d = res.fuel || res.oxidant || res.deep;
       var E = d ? (res.fuel ? res.fuel.E : res.oxidant ? res.oxidant.E : res.deep.E) : null;
-      var pmv = errOf(r.u, res, r.range);            // the ± is an error and nothing else
-      var pm = d ? ' <span class="pm">\u00b1' + pmText(pmv) + "</span>" : "";            // every value carries its ±
-      var h2 = withH2(res, r.u, r.range);            // the reaction with H2 has its own column
-      var src = r.basis === "library" ? "measured" : r.basis === "moved" ? (r.how === "water" ? "measured (solubility)" : "measured nearby, moved") : r.basis === "proxy" ? "measured (" + esc(r.twin) + ")"
-        : r.basis === "dft" ? "<b>computed</b>" : r.basis === "estimate" ? "<b>estimate</b>" : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
+      var pmv = errOf(r.span, res, r.range);            // from the databases' own spread; null where only one value is listed
+      var pm = d && pmv !== null ? ' <span class="pm">\u00b1' + pmText(pmv) + "</span>" : "";
+      var h2 = withH2(res, r.span, r.range);            // the reaction with H2 has its own column
+      var src = r.basis === "library" ? "measured" : r.basis === "spelling" ? "measured (" + esc(r.twin) + ")"
+        : r.basis === "dft" ? "<b>computed</b> <small>" + (r.dftSource === "oqmd" ? "OQMD" : "Materials Project") + ", 0 K</small>" : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
       return "<tr><td>" + esc(label(r)) + (entry(r) ? " <small>(" + esc(entry(r)) + ")</small>" : "") + "</td><td>" + fmtFormula(r.show || sp.formula) + '</td><td class="num"><b>' + (d ? signed(res.number, 1) : "0") + "</b>" + pm +
-        '</td><td class="num">' + (d ? signed(res.number / MR.F, 3) + ' <span class="pm">\u00b1' + (pmv / MR.F > 0 && pmv / MR.F < 0.0005 ? "<0.001" : (pmv / MR.F).toFixed(3)) + "</span>" : "0") + '</td><td class="num">' + (h2 ? "<b>" + signed(h2.v, 1) + "</b>" + ' <span class="pm">\u00b1' + pmText(h2.pm) + "</span>" : "") + "</td><td>" + src + (res.role === "inert" ? "<small>inert in water</small>" : "") + "</td></tr>";
+        '</td><td class="num">' + (d ? signed(res.number / MR.F, 3) + (pmv !== null ? ' <span class="pm">\u00b1' + (pmv / MR.F > 0 && pmv / MR.F < 0.0005 ? "<0.001" : (pmv / MR.F).toFixed(3)) + "</span>" : "") : "0") + '</td><td class="num">' + (h2 ? "<b>" + signed(h2.v, 1) + "</b>" + (h2.pm !== null ? ' <span class="pm">\u00b1' + pmText(h2.pm) + "</span>" : "") : "") + "</td><td>" + src + (res.role === "inert" ? "<small>inert in water</small>" : "") + "</td></tr>";
     }).join("");
     var table = all.length ? '<div class="batch-out"><table><thead><tr><th>Mineral</th><th>Formula</th><th class="num">vs O<sub>2</sub> (kJ/mol e<sup>\u2212</sup>)</th><th class="num">vs O<sub>2</sub> (V)</th><th class="num">vs H<sub>2</sub> (kJ/mol e<sup>\u2212</sup>)</th><th>Basis</th></tr></thead><tbody>' +
       body + "</tbody></table></div>" : "";
@@ -1311,10 +1314,10 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   }
 
   function pmText(v) { return v > 0 && v < 0.05 ? "<0.1" : v.toFixed(1); }            // a ± too small for one decimal is still shown
-  function unsettled(g) {            // the words for a value whose sign or class hangs on the uncertainty
+  function unsettled(g) {            // the words for a value whose sign or class differs between the databases' values
     var lo = Math.min(g.lo, g.hi), hi = Math.max(g.lo, g.hi);
-    if (Math.abs(lo) < 1e-9 || Math.abs(hi) < 1e-9) return "class not settled: within the uncertainty of its formation energy it could be inert (value 0)";
-    return "sign not settled: from " + signed(lo, 1) + " to " + signed(hi, 1) + " within the uncertainty of its formation energy";
+    if (Math.abs(lo) < 1e-9 || Math.abs(hi) < 1e-9) return "class not settled: with another database's formation energy it could be inert (value 0)";
+    return "sign not settled: from " + signed(lo, 1) + " to " + signed(hi, 1) + " across the formation energies the databases list";
   }
 
   function csvText() {            // the export: one signed redox value per mineral, against O2
@@ -1329,10 +1332,10 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       "# Positive value: a fuel; the value is the energy released per mole of electrons when O2 oxidizes it. Negative value: an oxidant; the size is how far its couple sits below O2. redox_value_V is the same value in volts (kJ = 96.485 x V).",
       "# Inert minerals have the value 0 and no plus_minus: no energy is to be had from O2 or from H2. Where their first reduction or oxidation would be lies outside the stability field of water; the note gives it, and marks the minerals that sit close to the H2 line.",
       "# Only electron transfer is counted. change_in_water_kJ_per_mol is what the mineral releases by dissolving, hydrating or turning into a more stable form with no electrons moving; it is not part of the value.",
-      "# plus_minus_kJ_per_mol_e is the error of the value, from two parts added in quadrature. (1) The mineral's own formation energy: how far the value moves when that energy is shifted by its uncertainty either way (0 where the mineral changes in water by more than that uncertainty; where a shifted run ends on a different reaction, noted as sign not settled, the uncertainty divided by the electrons). (2) The reference data: the uncertainty of each species the mineral turns into (the spread between databases for a solid, " + MD.REF_AQ + " kJ/mol assumed for a dissolved species or gas), divided by the electrons.",
+      "# plus_minus_kJ_per_mol_e comes only from the databases: the calculation is run again with the lowest and with the highest formation energy the databases list for the mineral, and plus_minus is how far the value moves. It is empty where only one value is listed (nothing is assumed), for computed energies, and where the databases' spread changes the reaction (note: sign not settled). The species the mineral turns into carry no stated error and add nothing.",
       "# redox_value_vs_H2_kJ_per_mol_e is given where H2 reduces the mineral: the energy released per mol of electrons, positive, with its own plus_minus. It is empty where H2 does nothing to the mineral.",
-      "# A note starting 'sign not settled' means the value changes sign inside that uncertainty: treat the sign of that mineral as unknown. 'class not settled' means that inside that uncertainty the mineral could be inert.",
-      "# One row per mineral, computed for its ideal IMA formula (solid solutions as the end member the name stands for). Where the databases measured another water content or a nearby composition, that value is brought to the ideal formula and database_entry names what was measured.",
+      "# A note starting 'sign not settled' means the value changes sign between the formation energies the databases list: treat the sign of that mineral as unknown. 'class not settled' means that with one of those values the mineral would be inert.",
+      "# One row per mineral, computed for its ideal IMA formula (solid solutions as the end member the name stands for). Where the databases measured the mineral only at another water content or composition, the value is for that measured compound, the formula column gives its formula, and the note says so; nothing is shifted to the ideal formula.",
       "# mineral_plain is the name without accents or Greek letters, for matching against other lists. ima_mineral says 'older name' for a name the July 2026 IMA list no longer carries.",
       ["mineral", "formula", "class", "redox_value_kJ_per_mol_e", "redox_value_V", "electrons", "plus_minus_kJ_per_mol_e", "plus_minus_V", "redox_value_vs_H2_kJ_per_mol_e", "vs_H2_plus_minus_kJ_per_mol_e", "basis", "source", "note", "ima_mineral", "database_entry", "change_in_water_kJ_per_mol", "mineral_plain"].join(",")];
     var who = function (r) { return r.ima || (r.sp ? r.sp.name : r.input); }, yes = function (r) { return r.ima ? (r.older ? "older name" : "yes") : "no"; };
@@ -1340,16 +1343,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       if (r.status !== "computed") { lines.push([who(r), "", "", "", "", "", "", "", "", "", "no formation energy yet", "", r.reason, yes(r), "", "", plain(who(r))].map(q).join(",")); return; }
       if (r.inertOnly) { lines.push([who(r), r.formula, "", "", "", "", "", "", "", "", "no formation energy yet", "", "no element changes oxidation state in water", yes(r), "", "", plain(who(r))].map(q).join(",")); return; }
       var sp = r.sp, res = r.res, d = res.fuel || res.oxidant || res.deep;
-      var basis = r.basis === "library" ? "measured" : r.basis === "moved" ? (r.how === "water" ? "measured by solubility, water of the ideal formula counted as liquid water" : "measured at a nearby composition, moved to the ideal formula")
-        : r.basis === "proxy" ? "measured value of " + r.twin + " (same formula)"
-        : r.basis === "dft" ? "computed by density functional theory, corrected against measured solids"
-        : r.basis === "estimate" ? "estimated from the formula" : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
-      var source = r.basis === "dft" ? (r.dft ? r.dft.table : "OQMD") : r.basis === "library" ? sp.lib.db + (sp.lib.evaluated ? "" : " (older compilation)")
-        : r.basis === "moved" ? (r.from.lib ? r.from.lib.db + (r.from.lib.evaluated ? "" : " (older compilation)") : r.from.ref)
-        : r.basis === "estimate" || r.basis === "proxy" || r.basis === "element" ? "" : sp.ref;
-      var c = b.cond, E = d ? (res.fuel ? res.fuel.E : res.oxidant ? res.oxidant.E : res.deep.E) : null, h2 = withH2(res, r.u, r.range);
+      var basis = r.basis === "library" ? "measured" : r.basis === "spelling" ? "measured (database spells it " + r.twin + ")"
+        : r.basis === "dft" ? "computed by density functional theory, 0 K formation energy, no entropy term, not corrected"
+        : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
+      var source = r.basis === "dft" ? (r.dftSource === "oqmd" ? "OQMD (lowest entry of this composition)" : "Materials Project " + (r.dft ? r.dft.mp.id + " " + r.dft.mp.group : ""))
+        : r.basis === "library" ? sp.lib.db + (sp.lib.evaluated ? "" : " (older compilation)") : r.basis === "element" ? "" : sp.ref;
+      var c = b.cond, E = d ? (res.fuel ? res.fuel.E : res.oxidant ? res.oxidant.E : res.deep.E) : null, h2 = withH2(res, r.span, r.range), pmc = errOf(r.span, res, r.range);
       var real = r.from ? r.from.name + " [" + r.from.formula + "]" : !/^(estimate|stand-in|element|dft)$/.test(sp.ref) && r.ima && norm(sp.name) !== norm(r.ima) ? sp.name : "";
-      lines.push([who(r), r.show || sp.formula, res.role, d ? r4(res.number) : 0, d ? r4(res.number / MR.F) : 0, d ? r4(d.n) : "", d ? r4(errOf(r.u, res, r.range)) : "", d ? Math.round(errOf(r.u, res, r.range) / MR.F * 1e5) / 1e5 : "", h2 ? r4(h2.v) : "", h2 ? r4(h2.pm) : "", basis, source,
+      lines.push([who(r), r.show || sp.formula, res.role, d ? r4(res.number) : 0, d ? r4(res.number / MR.F) : 0, d ? r4(d.n) : "", d && pmc !== null ? r4(pmc) : "", d && pmc !== null ? Math.round(pmc / MR.F * 1e5) / 1e5 : "", h2 ? r4(h2.v) : "", h2 && h2.pm !== null ? r4(h2.pm) : "", basis, source,
         (r.range && r.range.flip ? [unsettled(r.range)] : []).concat(res.notes.map(function (t) { return placeholder(r.flags) ? t.replace(/, releasing [\d.]+ kJ\/mol/, "") : t; }), r.flags || []).join("; "), yes(r), real,
         res.breakdown && res.breakdown.known && !placeholder(r.flags) ? Math.round(-res.breakdown.dG * 10) / 10 : "", plain(who(r))].map(q).join(","));
     });
@@ -1430,6 +1431,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     $("ph").addEventListener("input", later);
     $("ask").addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(timer); if (S.water) render(); });
     $("polymorphs").addEventListener("click", function (e) {
+      var d = e.target.closest("[data-dft]");
+      if (d && !d.disabled) { S.dft = d.dataset.dft; render(); return; }            // which computed source: the user decides
       var b = e.target.closest("[data-pick]"); if (!b) return;
       S.pick = b.dataset.pick; render();
     });
