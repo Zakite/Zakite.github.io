@@ -318,7 +318,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       <summary><h2 id="how-h">How it works</h2></summary>
       <div class="fold-body">
     <ul class="how">
-      <li><b>Input.</b> The mineral&rsquo;s Gibbs energy of formation, measured, from OBIGT and eleven other published databases. Every IMA mineral can be looked up by name. A measurement of the mineral itself always wins and is used exactly as measured: if the databases measured it only at another composition or water content, the value is for that measured composition and says so; nothing is shifted to the ideal formula, and nothing is borrowed from another mineral. If the mineral was never measured, a computed (density functional theory) formation energy is offered where the Materials Project has an entry with the mineral&rsquo;s own observed structure and space group: the Materials Project value for that structure and OQMD&rsquo;s value for the same composition are both listed, and you pick one. Nothing is averaged or corrected; both are 0 K energies with no entropy term. Otherwise the mineral has no value. Nothing is estimated from the formula.</li>
+      <li><b>Input.</b> The mineral&rsquo;s Gibbs energy of formation, measured, from OBIGT and nine other published databases. WATEQ4F and MINTEQA2 are not used: their magnetite sits about 40 kJ/mol below all eight other databases and their pyrite about 13 below, close to 13 kJ/mol for every iron atom (the comparison is in redox/sources/database_comparison.txt). A value taken from a single published paper instead of a database is named as such with the answer (so far only actinolite: Ogorodova et al. 2017, calorimetry on natural actinolite; the rows are in redox/sources/literature_values.csv). Every IMA mineral can be looked up by name. A measurement of the mineral itself always wins and is used exactly as measured: if the databases measured it only at another composition or water content, the value is for that measured composition and says so; nothing is shifted to the ideal formula, and nothing is borrowed from another mineral. If several measured compositions are listed under the name, the one nearest the ideal formula is used and the others can be picked above the answer. If the mineral was never measured, a computed (density functional theory) formation energy is offered where the Materials Project has an entry with the mineral&rsquo;s own observed structure and space group: the Materials Project value for that structure and OQMD&rsquo;s value for the same composition are both listed, and you pick one. Nothing is averaged or corrected; both are 0 K energies with no entropy term. Otherwise the mineral has no value. Nothing is estimated from the formula.</li>
       <li><b>Plus-or-minus.</b> Only from the databases themselves: the calculation is run again with the lowest and the highest formation energy the databases list for the mineral, and the &plusmn; is how far the value moves. Where only one value is listed, and for computed energies, no &plusmn; is given. None is assumed.</li>
       <li><b>Reaction.</b> At the redox potential the partner sets, energy minimization finds the most stable products in water at your pH.</li>
       <li><b>Answer.</b> The gap between the mineral and the partner on the redox ladder, in volts and in kJ per mole of electrons. YES is colored by the energy per mole of partner reaction (at least two electrons): green at 20 kJ or more (the cost of moving one ion across a membrane, Schink 1997), yellow from 10 to 20 (the lowest microbes are seen living on, Hoehler et al. 2001), red under 10.</li>
@@ -361,14 +361,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   <a class="back" href="/" style="margin-top:1.4rem">← back to the homepage</a>
 </main>
 
-<script src="redox/engine.js?v=20261125f"></script>
-<script src="redox/estimator.js?v=20261125f"></script>
-<script src="redox/minerals.js?v=20261125f"></script>
-<script src="redox/partners.js?v=20261125f"></script>
+<script src="redox/engine.js?v=20261201b"></script>
+<script src="redox/estimator.js?v=20261201b"></script>
+<script src="redox/minerals.js?v=20261201b"></script>
+<script src="redox/partners.js?v=20261201b"></script>
 <script>
 (function () {
   "use strict";
-  var VER = "20261125f";            // changed with every release, so that a browser never mixes old and new files
+  var VER = "20261201b";            // changed with every release, so that a browser never mixes old and new files
   var MR = window.MineralRedox, MD = window.MineralData;
   var $ = function (id) { return document.getElementById(id); };
   // The calculation lives in three files: engine.js (the redox value), estimator.js (formation energies never measured) and
@@ -536,11 +536,16 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       if (e1.note && r.hits.indexOf(sp) < 0) info.flags = info.flags.concat(["IMA formula " + e1.ima + ": " + e1.note]);
     }
     if (r.hits.length > 1 || one && r.hits.indexOf(one.sp) < 0) {
-      var keep = r.hits.filter(function (h) { return h.name === S.pick; })[0];
-      if (keep) { sp = keep; info = null; flags1 = []; }
-      $("polymorphs").innerHTML = '<div class="row"><span class="hint">' + (one ? "Database entries under this name:" : "Several entries match:") + '</span><div class="chips">' +
-        r.hits.map(function (h) {
-          return '<button type="button" class="chip" data-pick="' + esc(h.name) + '" aria-pressed="' + (h === sp) + '">' + esc(h.name) + "</button>";
+      // Entries are told apart by name, formula and source: a database and a paper can list one name at different compositions.
+      var idOf = function (h) { return h.name + "|" + h.formula + "|" + (h.lib ? h.lib.db : h.ref); };
+      var named = function (h) { return r.hits.filter(function (x) { return x.name === h.name; }).length; };
+      var keep = r.hits.filter(function (h) { return idOf(h) === S.pick; })[0];
+      if (keep && !(one && keep === one.sp)) { sp = keep; info = null; flags1 = []; }
+      var shown = one && r.hits.indexOf(one.sp) > 0 ? [one.sp].concat(r.hits.filter(function (h) { return h !== one.sp; })) : r.hits;      // the entry in use first
+      $("polymorphs").innerHTML = '<div class="row"><span class="hint">' + (one ? "Entries under this name:" : "Several entries match:") + '</span><div class="chips">' +
+        shown.map(function (h) {
+          return '<button type="button" class="chip" data-pick="' + esc(idOf(h)) + '" aria-pressed="' + (h === sp) + '">' + esc(h.name) +
+            (named(h) > 1 ? " " + fmtFormula(h.formula) + ", " + esc(h.lib ? h.lib.db : h.ref) : "") + "</button>";
         }).join("") + "</div></div>";
     } else if (r.hits.length && r.by !== "formula" && sp.name.toLowerCase() !== text.toLowerCase()) {
       $("polymorphs").innerHTML = '<p class="hint">The database lists this as <b>' + esc(sp.name) + "</b>.</p>";
@@ -987,15 +992,18 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     if (info) {
       // What the formation energy is, where it is from, and the values each database lists: data only, no assumed error.
       var spanList = info.span ? info.span.list.map(function (x) { return esc(x.db) + " " + num(x.G, 1); }).join("; ") : "";
-      var spread = info.span ? " Databases listing it: " + spanList + " kJ/mol." : " Only one value is listed, so no \u00b1 is given.";
       var L = info.lib, text;
+      var spread = info.span ? " Databases listing it: " + spanList + " kJ/mol."
+        : L && L.paper ? " No other source lists this composition, so the redox value has no \u00b1."
+        : " Only one value is listed, so no \u00b1 is given.";
       if (info.basis === "element") text = "Native element: its formation energy is zero by definition.";
       else if (info.basis === "dft") text = "<b>No measured formation energy.</b> Computed (density functional theory): " + (info.dftSource === "oqmd"
           ? "OQMD, lowest-energy entry of this composition, structure not checked"
           : "Materials Project entry " + esc(info.dft.mp.id) + ", this mineral\u2019s observed structure (space group " + esc(info.dft.mp.group) + ")") +
         ", \u0394<sub>f</sub>E " + num(sp.G, 1) + " kJ/mol at 0 K, no entropy term. Pick the source above.";
       else if (info.basis === "spelling") text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol, listed in the database as " + esc(info.twin) + "." + spread;
-      else text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol" + (L ? " from " + esc(L.db) + (L.evaluated ? "" : ", an older compilation") : "") + "." + spread;
+      else text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol" + (L ? " from " + esc(L.db) +
+        (L.paper ? ", a single paper rather than a database: " + esc(L.conversion) : L.evaluated ? "" : ", an older compilation") : "") + "." + spread;
       text += (info.range && info.range.flip ? " The databases disagree enough to change which reaction applies." : "") +
         (info.flags || []).filter(function (f) { return info.basis !== "dft" || !/^computed \(DFT\)/.test(f); })
           .map(function (f) { return " " + esc(f.charAt(0).toUpperCase() + f.slice(1)) + "."; }).join("");
@@ -1155,29 +1163,19 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       (tiles ? '<div class="two">' + tiles + "</div>" : "") + notes + "</div>";
   }
 
-  function sourceCell(s) {
-    if (s.ref === "user") return "<b>added by hand</b>: " + esc(s.citation);
-    if (s.ref === "estimate") return "<b>estimate, not measured</b>: from the formula";
-    if (s.ref === "dft") return "<b>computed, not measured</b>: density functional theory, OQMD (Saal et al. 2013; Kirklin et al. 2015) and Materials Project (Jain et al. 2013), corrected against measured solids";
-    if (s.ref === "stand-in") return "<b>stand-in, not measured for this mineral</b>: " + esc(s.citation);
-    if (s.ref === "moved") return "<b>measured, brought to the ideal formula</b>: " + esc(s.citation);
-    if (s.lib) return "<b>second database</b>: " + esc(s.citation) + (s.lib.n > 1 ? '. <span class="hint">All databases: ' + esc(s.lib.all) + "</span>" : "");
-    return esc(s.citation) + ' <span class="hint">[' + esc(s.ref) + "]</span>";
-  }
-
   // Where a number comes from, in two parts: the database it was taken from, and the publication behind it.
   function sourceParts(s) {
     var c = s.citation || "";
     if (s.ref === "user") return ["added by hand", esc(c)];
     if (s.ref === "estimate") return ["none: estimated from the formula", "not measured"];
-    if (s.ref === "dft") {
-      var t = (/\(([^)]*(?:OQMD|Materials Project)[^)]*)\)/.exec(c) || [])[1] || "OQMD and Materials Project";
-      return [esc(t) + "<small>computed, corrected against measured solids</small>",
-        (/OQMD/.test(t) ? "OQMD: Saal et al. (2013) JOM 65, 1501; Kirklin et al. (2015) npj Comput. Mater. 1, 15010" : "") +
-        (/OQMD/.test(t) && /Materials Project/.test(t) ? "<br>" : "") + (/Materials Project/.test(t) ? "Materials Project: Jain et al. (2013) APL Mater. 1, 011002" : "")];
+    if (s.ref === "dft") {            // one source, the one picked: nothing averaged, nothing corrected
+      var oq = /^OQMD/.test(c);
+      return [(oq ? "OQMD" : "Materials Project") + "<small>computed at 0 K, no entropy term, not corrected; not measured</small>",
+        esc(c.replace(/; not measured$/, "")) + "<br>" + (oq ? "Saal et al. (2013) JOM 65, 1501; Kirklin et al. (2015) npj Comput. Mater. 1, 15010" : "Jain et al. (2013) APL Mater. 1, 011002")];
     }
     if (s.ref === "stand-in") return ["stand-in, not measured for this mineral", esc(c)];
     if (s.ref === "moved") return ["measured, brought to the ideal formula", esc(c)];
+    if (s.lib && s.lib.paper) return [esc(s.lib.db) + "<small>a single paper, not a database</small>", esc(s.lib.note)];
     if (s.lib) return [esc(s.lib.db) + (s.lib.n > 1 ? "<small>also in: " + esc(s.lib.all) + "</small>" : ""), esc((MD.DB_NAMES || {})[s.lib.db] || c)];
     return ["OBIGT (CHNOSZ; Dick 2019)", esc(c) + ' <span class="hint">[' + esc(s.ref) + "]</span>"];
   }
@@ -1239,14 +1237,16 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var done = b.rows.filter(function (r) { return r.status === "computed"; });
     var none = b.rows.filter(function (r) { return r.status === "no data"; });
     var failed = b.rows.filter(function (r) { return r.status === "not computed"; });
-    var counts = { fuel: 0, oxidant: 0, inert: 0 }, basis = { measured: 0, library: 0, spelling: 0, moved: 0, proxy: 0, dft: 0, estimate: 0, inert: 0, element: 0 }, asMeasured = 0;
+    var counts = { fuel: 0, oxidant: 0, inert: 0 }, basis = { measured: 0, library: 0, spelling: 0, moved: 0, proxy: 0, dft: 0, estimate: 0, inert: 0, element: 0 }, asMeasured = 0, papers = 0;
     done.forEach(function (r) {
       counts[r.inertOnly ? "inert" : r.res.role]++; basis[r.basis || "measured"]++;
       if ((r.flags || []).some(function (f) { return /^measured as /.test(f); })) asMeasured++;
+      if (r.sp && r.sp.lib && r.sp.lib.paper) papers++;
     });
     $("batch-status").innerHTML = "<b>" + done.length + "</b> computed at pH " + b.pH + ", dissolved species " + solutesText() + ": " +
       plural(counts.fuel, "fuel") + ", " + plural(counts.oxidant, "oxidant") + ", " + counts.inert + " inert. Basis: <b>" + basis.measured + "</b> measured" +
-      (basis.library ? ", <b>" + basis.library + "</b> measured in another database" : "") +
+      (basis.library - papers ? ", <b>" + (basis.library - papers) + "</b> measured in another database" : "") +
+      (papers ? ", <b>" + papers + "</b> measured in a single published paper" : "") +
       (basis.spelling ? ", <b>" + basis.spelling + "</b> measured, listed in a database under another spelling" : "") +
       (asMeasured ? " (<b>" + asMeasured + "</b> of the measured ones were measured only at another composition or water content and are computed for that measured formula)" : "") +
       (basis.moved ? ", <b>" + basis.moved + "</b> measured at another water content or a nearby composition and brought to the ideal formula" : "") +
@@ -1347,7 +1347,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
         : r.basis === "dft" ? "computed by density functional theory, 0 K formation energy, no entropy term, not corrected"
         : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
       var source = r.basis === "dft" ? (r.dftSource === "oqmd" ? "OQMD (lowest entry of this composition)" : "Materials Project " + (r.dft ? r.dft.mp.id + " " + r.dft.mp.group : ""))
-        : r.basis === "library" ? sp.lib.db + (sp.lib.evaluated ? "" : " (older compilation)") : r.basis === "element" ? "" : sp.ref;
+        : r.basis === "library" ? sp.lib.db + (sp.lib.paper ? " (single paper)" : sp.lib.evaluated ? "" : " (older compilation)") : r.basis === "element" ? "" : sp.ref;
       var c = b.cond, E = d ? (res.fuel ? res.fuel.E : res.oxidant ? res.oxidant.E : res.deep.E) : null, h2 = withH2(res, r.span, r.range), pmc = errOf(r.span, res, r.range);
       var real = r.from ? r.from.name + " [" + r.from.formula + "]" : !/^(estimate|stand-in|element|dft)$/.test(sp.ref) && r.ima && norm(sp.name) !== norm(r.ima) ? sp.name : "";
       lines.push([who(r), r.show || sp.formula, res.role, d ? r4(res.number) : 0, d ? r4(res.number / MR.F) : 0, d ? r4(d.n) : "", d && pmc !== null ? r4(pmc) : "", d && pmc !== null ? Math.round(pmc / MR.F * 1e5) / 1e5 : "", h2 ? r4(h2.v) : "", h2 && h2.pm !== null ? r4(h2.pm) : "", basis, source,
@@ -1415,7 +1415,9 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       });
       rebuild(); codeData();
       var solids = S.base.filter(function (s) { return s.state === "cr"; }).length;
-      $("db-info").innerHTML = "Data: OBIGT (CHNOSZ; Dick 2019) and eleven other published databases, " +
+      var papers = S.lib.filter(function (s) { return s.lib.paper; }).length;
+      $("db-info").innerHTML = "Data: OBIGT (CHNOSZ; Dick 2019) and nine other published databases (WATEQ4F and MINTEQA2 not used)" +
+        (papers ? ", plus " + papers + " value" + (papers > 1 ? "s" : "") + " from single published papers" : "") + ", " +
         (solids + S.lib.length).toLocaleString("en-US") + " solids with measured values. The source of each value is listed with the answer." +
         (S.imaList.length ? " Mineral names and formulas: the IMA-CNMNC master list of July 2026, " + S.imaList.filter(function (e) { return !e.older; }).length.toLocaleString("en-US") +
           " species (CC BY-SA 3.0). " + S.imaList.filter(function (e) { return e.older; }).length + " older names are kept so they can still be looked up." : "");

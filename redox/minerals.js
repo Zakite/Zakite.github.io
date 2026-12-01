@@ -2,7 +2,10 @@
  *
  * The engine (engine.js) turns one species with a formation energy into a redox value. This file decides which
  * species that is, for every name on the IMA list:
- *   1. a measured value under that name, if the database entry has the mineral's ideal formula   (lookup, sameCompound, oneFor)
+ *   1. a measured value under that name: the entry with the mineral's ideal formula, or else the nearest measured
+ *      composition, used exactly as measured and said so   (lookup, sameCompound, oneFor). The values come from the
+ *      published databases and, where a library row is marked "paper", from a single published paper
+ *      (redox/sources/literature_values.csv, added by tools/redox/add_literature_values.py)
  *   2. a computed energy (density functional theory) on the mineral's own observed structure   (fallback, computed_energies.csv)
  *   3. otherwise no value. Formula estimates are not used: a formation energy has to carry the structure.
  * No value is ever borrowed: not from another mineral with the same formula, not from a nearby composition, and not
@@ -25,7 +28,7 @@
                    SUPCRTBL: "SUPCRTBL (Zimmer et al. 2016, minerals of Holland & Powell 2011)", MINES16: "MINES database, 2016 version (Gysi 2017)",
                    AQ17: "AQ17 (Miron et al. 2017, minerals of Holland & Powell 1998)", SUPCRT16: "SUPCRT slop16 file (Johnson et al. 1992 and updates)",
                    SUPCRT92: "SUPCRT92 minerals (Helgeson et al. 1978)", LLNL: "LLNL thermo.com.V8.R6.230 (llnl.dat of PHREEQC)",
-                   HERACLES: "HERACLES database (Paul Scherrer Institut)", WATEQ4F: "WATEQ4F (Ball & Nordstrom 1991)", MINTEQ: "MINTEQA2 version 4 (US EPA)",
+                   HERACLES: "HERACLES database (Paul Scherrer Institut)",
                    "CRC Handbook": "CRC Handbook of Chemistry and Physics" };
   // Spellings a mineral list may use, mapped to the name the database uses for the same phase.
   var ALIASES = { baryte: "barite", celestine: "celestite", titanite: "sphene", sulphur: "sulfur",
@@ -74,17 +77,20 @@
     });
     return out;
   }
-  function loadLibrary(text) {            // measured_library.csv: measured values from the databases other than the base one
+  function loadLibrary(text) {            // measured_library.csv: measured values from the databases other than the base one, and from single papers
     table(text).forEach(function (f) {
       var sp;
       try { sp = MR.makeSpecies(f.name, f.formula, "cr", parseFloat(f.dGf_kJ_mol), f.database, "", ""); }
       catch (e) { return; }
       if (!isFinite(sp.G)) return;
       sp.lib = { db: f.database, n: parseInt(f.databases, 10),
-                 ind: parseInt(f.independent_values, 10), lo: parseFloat(f.range_low_kJ), hi: parseFloat(f.range_high_kJ),
-                 evaluated: f.evaluated === "yes", conversion: f.conversion || "", note: f.source_note || "", all: f.all_values || "" };
+                 evaluated: f.evaluated === "yes", paper: f.evaluated === "paper", conversion: f.conversion || "", note: f.source_note || "", all: f.all_values || "" };
       sp.lib.vals = listed(sp.lib.all);
-      sp.citation = (DB_NAMES[sp.lib.db] || sp.lib.db) + (sp.lib.conversion ? "; " + sp.lib.conversion : "") + (sp.lib.note ? "; " + sp.lib.note : "");
+      sp.lib.flag = sp.lib.paper ? (/; flag: (.+)$/.exec(sp.lib.conversion) || [])[1] || "" : "";            // what the source file flags about a paper's value
+      // a database row: the database, how its value was converted, and the database's own reference codes.
+      // a paper row (evaluated = paper): source_note is the full reference, conversion says how the paper got the value.
+      sp.citation = sp.lib.paper ? sp.lib.note + (sp.lib.conversion ? "; " + sp.lib.conversion : "")
+        : (DB_NAMES[sp.lib.db] || sp.lib.db) + (sp.lib.conversion ? "; " + sp.lib.conversion : "") + (sp.lib.note ? "; " + sp.lib.note : "");
       S.lib.push(sp);
       var k = norm(sp.name), b = norm(sp.name.split(/[,(\[]/)[0]), c = compKey(sp.comp);
       (S.libByName[k] = S.libByName[k] || []).push(sp);
@@ -282,19 +288,10 @@
     var best = null, bd = Infinity;
     hits.forEach(function (h) { var d = apart(h.comp, ideal); if (d < SAME && bd >= SAME || d < bd - 1e-9 && d >= SAME) { bd = d; best = h; } });
     if (bd < SAME) return { sp: best, basis: "" };
-    var rec = recipeOf(e.states), hints = rec ? rec.hints : e.states || null, was = best.name + " (" + best.formula + ")";
     // A measurement of this mineral always wins, used exactly as measured. If the databases measured it at another
     // composition or water content, that measured compound is the one computed, under its own formula; it is never shifted
     // to the ideal formula.
     return { sp: best, basis: "", asMeasured: true, flags: ["measured as " + best.formula + ", not the ideal formula " + e.formula + "; the value is for the measured composition"] };
-    var fb = fallback(e.name, e.formula, e.states);
-    if (fb.sp) {
-      fb.flags = (fb.flags || []).concat([rec ? "the database entry for " + best.formula + " was not used, as its note says"
-        : "the databases list this mineral as " + best.formula + ", not its ideal formula, so that value was not used"]);
-      return { sp: fb.sp, basis: fb.basis, span: fb.span, flags: fb.flags, twin: fb.twin, fb: fb };
-    }
-    // The only measurement is of another composition: it is not used, and the mineral has no value.
-    return { sp: null, basis: "", reason: "the databases measured it only as " + best.formula + ", not its ideal formula " + e.formula + ", and it has no structure-based formation energy" };
   }
 
   // --------------------------- when nothing is measured under the name
@@ -420,7 +417,7 @@
       return out;
     }
     out.reason = cp && cp.key === cKey ? "no measured formation energy, and the computed one (" + (cp.match || "no structure listed") + ") is not on its own structure"
-      : "no measured or structure-based formation energy";
+      : "no database lists it, and no computed entry has its observed structure";
     out.shape = shapeOf(label, formula);
     return out;
   }
@@ -439,6 +436,7 @@
         var one = oneFor(e1, r.hits), sp1 = one.sp, f1 = one.flags || [];
         if (!sp1) { rows.push({ input: e.input, status: "no data", reason: one.reason }); return; }
         if (e1.note && r.hits.indexOf(sp1) < 0) f1 = f1.concat(["IMA formula " + e1.ima + ": " + e1.note]);
+        if (sp1.lib && sp1.lib.paper) f1 = f1.concat(["value from a single paper (" + sp1.lib.db + ")" + (sp1.lib.flag ? ", flagged: " + sp1.lib.flag : "")]);
         rows.push(one.basis ? { input: e.input, sp: sp1, by: one.basis === "spelling" ? "measured (database spelling)" : one.basis === "proxy" ? "same formula" : one.basis === "dft" ? "computed" : "formula estimate", basis: one.basis, span: one.span, flags: f1, twin: one.twin, dft: one.fb && one.fb.dft, dftSource: one.fb && one.fb.dftSource }
           : sp1.lib ? { input: e.input, sp: sp1, by: r.by, basis: "library", span: spanOf(sp1), flags: f1, show: one.asMeasured ? sp1.formula : e1.formula }
           : { input: e.input, sp: sp1, by: r.by, basis: "measured", span: spanOf(sp1), flags: f1, show: one.asMeasured ? sp1.formula : e1.formula });
