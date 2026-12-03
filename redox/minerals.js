@@ -116,8 +116,9 @@
   }
   // computed_energies.csv: formation energies computed by density functional theory, made by tools/redox/build_computed_sources.py.
   // Only minerals whose Materials Project entry is an observed structure with the mineral's own space group are listed. Each source
-  // is kept as it is: the Materials Project entry of that structure, and OQMD's lowest-energy entry of the same composition (its
-  // structure is not checked). Nothing is averaged, corrected or given a plus-or-minus; the user picks the source (S.dft).
+  // is kept as it is: the Materials Project entry of that structure, and OQMD's lowest-energy entry of the same composition when
+  // the table was built (its structure is not checked). Nothing is averaged, corrected or given a plus-or-minus; the user picks
+  // the source (S.dft). Each row carries the web address of its own entry at the Materials Project and of its composition at OQMD.
   // Both are 0 K formation energies: no entropy term is added, so they are not Gibbs energies at 25 C.
   function loadComputed(text) {
     S.computed = Object.create(null);
@@ -126,8 +127,10 @@
       try { comp = MR.parseFormula(f.formula).comp; } catch (e) { return; }
       if (!isFinite(mp)) return;
       S.computed[norm(f.mineral)] = { name: f.mineral, formula: f.formula, key: compKey(comp), atoms: parseFloat(f.atoms),
-        mp: { G: mp, E: parseFloat(f.materials_project_eV_per_atom), id: f.materials_project_id, group: f.materials_project_space_group },
-        oqmd: isFinite(oq) ? { G: oq, E: parseFloat(f.oqmd_eV_per_atom) } : null };
+        // num: the id as the Materials Project's pages show it (a number); page: the web address of the entry itself
+        mp: { G: mp, E: parseFloat(f.materials_project_eV_per_atom), id: f.materials_project_id, group: f.materials_project_space_group,
+          num: f.materials_project_id_numeric || f.materials_project_id, page: f.materials_project_page || "" },
+        oqmd: isFinite(oq) ? { G: oq, E: parseFloat(f.oqmd_eV_per_atom), page: f.oqmd_page || "", data: f.oqmd_data || "" } : null };
     });
   }
   function crossOf(sp) { return sp.ref !== "user" && !sp.lib && sp.state === "cr" ? S.cross[sp.name] : null; }
@@ -379,6 +382,7 @@
       if (same.length) {
         out.sp = attachStates(MR.makeSpecies(label, formula, "cr", same[0].G, same[0].ref, "measured value, listed in the database as " + same[0].name, ""), hints);
         out.basis = "spelling"; out.twin = same[0].name;
+        out.sp.readFrom = same[0];            // the database entry the number was read from (the page links to its row)
         out.span = spanOf(same[0]);
         out.flags = [];            // the answer already says which database spelling it was found under
         return out;
@@ -393,8 +397,8 @@
     if (cp && cp.key === cKey) {
       var use = S.dft === "oqmd" && cp.oqmd ? "oqmd" : "mp", src = cp[use];
       out.sp = attachStates(MR.makeSpecies(label, formula, "cr", src.G, "dft", use === "mp"
-        ? "Materials Project entry " + cp.mp.id + " (space group " + cp.mp.group + ", this mineral's observed structure), 0 K formation energy, no entropy term; not measured"
-        : "OQMD, lowest-energy entry of this composition (structure not checked), 0 K formation energy, no entropy term; not measured", ""), hints);
+        ? "Materials Project entry " + cp.mp.num + " (space group " + cp.mp.group + ", this mineral's observed structure), 0 K formation energy, no entropy term; not measured"
+        : "OQMD, lowest-energy entry of this composition when the table was built (structure not checked), 0 K formation energy, no entropy term; not measured", ""), hints);
       out.basis = "dft"; out.dft = cp; out.dftSource = use; out.span = null;
       out.flags = ["computed (DFT) 0 K formation energy with no entropy term, so not a Gibbs energy at 25 \u00b0C"];
       if (S.dft === "oqmd" && !cp.oqmd) out.flags.push("OQMD has no entry for this composition, so the Materials Project value is used");
@@ -527,7 +531,7 @@
       pm = Math.max(Math.abs(range.resLo.oxidant.vsH2 - v), Math.abs(range.resHi.oxidant.vsH2 - v));
     return { v: v, pm: pm };
   }
-  var api = { EXTRA_PRODUCTS: EXTRA_PRODUCTS, errOf: errOf, spanOf: spanOf, listed: listed, withH2: withH2, S: S, DB_NAMES: DB_NAMES, plain: plain, norm: norm, count: count, cond: cond, byG: byG, compKey: compKey, atomsOf: atomsOf, sortLib: sortLib, loadLibrary: loadLibrary, loadIma: loadIma, loadCross: loadCross, loadComputed: loadComputed, crossOf: crossOf, index: index, imaFind: imaFind, lookup: lookup, imaComp: imaComp, sameCompound: sameCompound, imaHits: imaHits, apart: apart, oneFor: oneFor, attachStates: attachStates, recipeOf: recipeOf, fallback: fallback, resolve: resolve, evaluate: evaluate, placeholder: placeholder, shifted: shifted, scoreOf: scoreOf, rangeOf: rangeOf };
+  var api = { EXTRA_PRODUCTS: EXTRA_PRODUCTS, errOf: errOf, spanOf: spanOf, listed: listed, table: table, withH2: withH2, S: S, DB_NAMES: DB_NAMES, plain: plain, norm: norm, count: count, cond: cond, byG: byG, compKey: compKey, atomsOf: atomsOf, sortLib: sortLib, loadLibrary: loadLibrary, loadIma: loadIma, loadCross: loadCross, loadComputed: loadComputed, crossOf: crossOf, index: index, imaFind: imaFind, lookup: lookup, imaComp: imaComp, sameCompound: sameCompound, imaHits: imaHits, apart: apart, oneFor: oneFor, attachStates: attachStates, recipeOf: recipeOf, fallback: fallback, resolve: resolve, evaluate: evaluate, placeholder: placeholder, shifted: shifted, scoreOf: scoreOf, rangeOf: rangeOf };
   root.MineralData = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

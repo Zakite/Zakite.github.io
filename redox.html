@@ -211,6 +211,7 @@ details.missing p + p { margin-top: 6px; }
 .batch-out th { position: sticky; top: 0; background: var(--surface); z-index: 1; white-space: normal; }
 .batch-out table { table-layout: fixed; min-width: 900px; }
 .batch-out td { overflow-wrap: anywhere; }
+main a[target="_blank"] { overflow-wrap: anywhere; }
 .batch-out th:nth-child(1) { width: 17%; }
 .batch-out th:nth-child(2) { width: 25%; }
 .batch-out th:nth-child(3) { width: 15%; }
@@ -318,7 +319,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       <summary><h2 id="how-h">How it works</h2></summary>
       <div class="fold-body">
     <ul class="how">
-      <li><b>Input.</b> The mineral&rsquo;s Gibbs energy of formation, measured, from OBIGT and nine other published databases. WATEQ4F and MINTEQA2 are not used: their magnetite sits about 40 kJ/mol below all eight other databases and their pyrite about 13 below, close to 13 kJ/mol for every iron atom (the comparison is in redox/sources/database_comparison.txt). A value taken from a single published paper instead of a database is named as such with the answer (so far only actinolite: Ogorodova et al. 2017, calorimetry on natural actinolite; the rows are in redox/sources/literature_values.csv). Every IMA mineral can be looked up by name. A measurement of the mineral itself always wins and is used exactly as measured: if the databases measured it only at another composition or water content, the value is for that measured composition and says so; nothing is shifted to the ideal formula, and nothing is borrowed from another mineral. If several measured compositions are listed under the name, the one nearest the ideal formula is used and the others can be picked above the answer. If the mineral was never measured, a computed (density functional theory) formation energy is offered where the Materials Project has an entry with the mineral&rsquo;s own observed structure and space group: the Materials Project value for that structure and OQMD&rsquo;s value for the same composition are both listed, and you pick one. Nothing is averaged or corrected; both are 0 K energies with no entropy term. Otherwise the mineral has no value. Nothing is estimated from the formula.</li>
+      <li><b>Input.</b> The mineral&rsquo;s Gibbs energy of formation, measured, from OBIGT and nine other published databases. WATEQ4F and MINTEQA2 are not used: their magnetite sits about 40 kJ/mol below all eight other databases and their pyrite about 13 below, close to 13 kJ/mol for every iron atom (the comparison is in redox/sources/database_comparison.txt). A value taken from a single published paper instead of a database is named as such with the answer (so far only actinolite: Ogorodova et al. 2017, calorimetry on natural actinolite; the rows are in redox/sources/literature_values.csv). Every IMA mineral can be looked up by name. A measurement of the mineral itself always wins and is used exactly as measured: if the databases measured it only at another composition or water content, the value is for that measured composition and says so; nothing is shifted to the ideal formula, and nothing is borrowed from another mineral. If several measured compositions are listed under the name, the one nearest the ideal formula is used and the others can be picked above the answer. If the mineral was never measured, a computed (density functional theory) formation energy is offered where the Materials Project has an entry with the mineral&rsquo;s own observed structure and space group. Computed values are not calculated here: they are obtained from the <a href="https://materialsproject.org" target="_blank" rel="noopener">Materials Project</a> database (release 2026.09.28; Jain et al. 2013) and from <a href="https://oqmd.org" target="_blank" rel="noopener">OQMD</a>, the Open Quantum Materials Database (Saal et al. 2013; Kirklin et al. 2015). The Materials Project value for that structure and OQMD&rsquo;s value for the same composition are both listed, and you pick one. Nothing is averaged or corrected; both are 0 K energies with no entropy term. Otherwise the mineral has no value. Nothing is estimated from the formula.</li>
+      <li><b>Where each number is.</b> Every answer links to the entry its formation energy was read from: for a measured value, the line where the number is written in the database&rsquo;s published file (as distributed with CHNOSZ, PHREEQC or Reaktoro; the file is opened at a fixed version, with the entry marked); for a computed value, the mineral&rsquo;s own entry at the Materials Project and its composition at OQMD. The links are made by scripts from the databases&rsquo; files (redox/entry_links.csv and redox/computed_energies.csv), not typed by hand.</li>
       <li><b>Plus-or-minus.</b> Only from the databases themselves: the calculation is run again with the lowest and the highest formation energy the databases list for the mineral, and the &plusmn; is how far the value moves. Where only one value is listed, and for computed energies, no &plusmn; is given. None is assumed.</li>
       <li><b>Reaction.</b> At the redox potential the partner sets, energy minimization finds the most stable products in water at your pH.</li>
       <li><b>Answer.</b> The gap between the mineral and the partner on the redox ladder, in volts and in kJ per mole of electrons. YES is colored by the energy per mole of partner reaction (at least two electrons): green at 20 kJ or more (the cost of moving one ion across a membrane, Schink 1997), yellow from 10 to 20 (the lowest microbes are seen living on, Hoehler et al. 2001), red under 10.</li>
@@ -348,9 +350,9 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   </section>
 
   <details class="fold" id="code">
-    <summary><h2 id="code-h">The code behind the numbers</h2></summary>
+    <summary><h2 id="code-h">The code and the data behind the numbers</h2></summary>
     <div class="fold-body">
-    <p class="fine">Every value on this page comes from the three files below, which run in your browser: one computes the redox value of a species, one reads oxidation states from IMA formulas (its formula model is no longer used for any value), and one decides which formation energy a mineral gets. The listing is loaded from the files the page is running, so it is always the current code. Wherever a line does arithmetic, the line above it, in yellow and marked ##, gives the same equation in ordinary notation.</p>
+    <p class="fine">Every value on this page comes from the three code files below, which run in your browser: one computes the redox value of a species, one reads oxidation states from IMA formulas (its formula model is no longer used for any value), and one decides which formation energy a mineral gets. The listing is loaded from the files the page is running, so it is always the current code. Wherever a line does arithmetic, the line above it, in yellow and marked ##, gives the same equation in ordinary notation. The data files open in the same box: pressing the source of a number anywhere on this page opens its file at the row the number was read from, says what the database itself lists for it, and links to that entry in the database&rsquo;s own file.</p>
     <div class="chips" id="code-files"></div>
     <div class="codehead"><span class="hint" id="code-what"></span></div>
     <div class="chips" id="code-fns"></div>
@@ -361,14 +363,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   <a class="back" href="/" style="margin-top:1.4rem">← back to the homepage</a>
 </main>
 
-<script src="redox/engine.js?v=20261201b"></script>
-<script src="redox/estimator.js?v=20261201b"></script>
-<script src="redox/minerals.js?v=20261201b"></script>
-<script src="redox/partners.js?v=20261201b"></script>
+<script src="redox/engine.js?v=20261201d"></script>
+<script src="redox/estimator.js?v=20261201d"></script>
+<script src="redox/minerals.js?v=20261201d"></script>
+<script src="redox/partners.js?v=20261201d"></script>
 <script>
 (function () {
   "use strict";
-  var VER = "20261201b";            // changed with every release, so that a browser never mixes old and new files
+  var VER = "20261201d";            // changed with every release, so that a browser never mixes old and new files
   var MR = window.MineralRedox, MD = window.MineralData;
   var $ = function (id) { return document.getElementById(id); };
   // The calculation lives in three files: engine.js (the redox value), estimator.js (formation energies never measured) and
@@ -555,11 +557,11 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     if (info && info.basis === "dft" && info.dft) {            // two computed sources: the user picks, nothing is averaged
       var D0 = info.dft, pick = function (id, label, src) {
         return '<button type="button" class="chip" data-dft="' + id + '" aria-pressed="' + (info.dftSource === id) + '"' + (src ? "" : " disabled") + ">" + label +
-          (src ? " " + signed(src.G, 1) + " kJ/mol" : ": no entry") + "</button>";
+          (src ? " " + signed(src.G, 1) + " kJ/mol" : " no entry") + "</button>";
       };
       $("polymorphs").innerHTML = '<div class="row"><span class="hint">Computed formation energy from:</span><div class="chips">' +
-        pick("mp", "Materials Project, this structure (" + esc(D0.mp.id) + ", " + esc(D0.mp.group) + "):", D0.mp) +
-        pick("oqmd", "OQMD, lowest entry of this composition:", D0.oqmd) + "</div></div>";
+        pick("mp", "Materials Project, this structure (" + esc(D0.mp.num) + ", " + esc(D0.mp.group) + "):", D0.mp) +
+        pick("oqmd", "OQMD, this composition:", D0.oqmd) + '</div></div><p class="hint">' + dftWhere(D0) + "</p>";
     }
     var c = cond(), res, pairs;
     try {
@@ -596,15 +598,19 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var mode = res.fuel ? "fuel" : res.oxidant ? "oxidant" : res.deep ? "deep" : "none";
     var eq = mode === "fuel" ? res.O2 : mode === "oxidant" ? res.H2 : mode === "deep" ? res.deep.eq : null;
     var basis = sp.ref === "user" ? "user" : info ? info.basis : "measured", steps = [], est = info && info.est;
+    var srcKey = rowKey(sp), found = srcKey ? rowLink(srcKey, rowName(srcKey)) : "", own = entryTell(srcKey);
+    var entry = (own ? " " + own : paperOf(sp) ? " The paper itself: " + ext(paperOf(sp), esc(sp.lib.db)) + "." : "") + (srcKey ? " Press the entry to see its row in the data file." : "");
     // 1. the input
     var from = basis === "estimate" ? "It has no measured value. It was estimated from the formula by " + fnLink("estimator", "estimate") + ", called from " + fnLink("minerals", "fallback") + "."
-      : basis === "dft" ? "It has no measured value. It is a computed (density functional theory) formation energy, read from computed_energies.csv by " + fnLink("minerals", "fallback") + ", from the source picked above."
-      : basis === "spelling" ? "It is the measured value of this mineral, listed in the database as " + esc(info.twin) + ", found by " + fnLink("minerals", "fallback") + "."
+      : basis === "dft" ? "It has no measured value. It is a computed (density functional theory) formation energy, not calculated here: it was obtained from " +
+        (info.dft ? (info.dftSource === "oqmd" ? "OQMD (" + oqmdLink(info.dft) + ")" : "the Materials Project database (" + mpLink(info.dft) + ")") : "a database of computed energies") +
+        (info.dft && info.dftSource !== "oqmd" && info.dft.oqmd ? "; the other source listed below is OQMD (" + oqmdLink(info.dft) + ")" : "") + ". It is read from " + (found || "computed_energies.csv") + " by " + fnLink("minerals", "fallback") + ", from the source picked above." + entry
+      : basis === "spelling" ? "It is the measured value of this mineral, found in " + (found || "the database as " + esc(info.twin)) + " by " + fnLink("minerals", "fallback") + "." + entry
       : basis === "proxy" ? "It is the measured value of a mineral with the same formula, found by " + fnLink("minerals", "fallback") + "."
       : basis === "moved" ? "It is a measured value brought to the ideal formula by " + fnLink("minerals", "oneFor") + "."
       : basis === "element" ? "An element in its reference state: zero by definition."
       : basis === "user" ? "You entered it on this page."
-      : "It is a measured value, found in the databases by " + fnLink("minerals", "lookup") + " (one entry per mineral is chosen by " + fnLink("minerals", "oneFor") + ").";
+      : "It is a measured value, found in " + (found || "the databases") + " by " + fnLink("minerals", "lookup") + " (one entry per mineral is chosen by " + fnLink("minerals", "oneFor") + ")." + entry;
     var blocksText = "";
     if (basis === "estimate" && est && est.blocks && Object.keys(est.blocks).length) {
       blocksText = '<div class="by">' + fnLink("estimator", "blocks") + " split the formula into building blocks: " +
@@ -617,8 +623,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
         // ## ΔfE = E × 96.485 × atoms        (0 K; no correction and no entropy term are added)
         return label + ": " + signed(src.E, 6) + " eV per atom × 96.485 × " + cf(D.atoms) + " atoms = " + signed(src.G, 1) + " kJ/mol";
       };
-      blocksText = '<div class="calc">' + line1("Materials Project entry " + esc(D.mp.id) + " (space group " + esc(D.mp.group) + ", this mineral's observed structure)", D.mp) +
-        (D.oqmd ? "<br>" + line1("OQMD, lowest-energy entry of this composition (structure not checked)", D.oqmd) : "<br>OQMD: no entry for this composition") +
+      blocksText = '<div class="calc">' + line1("Materials Project " + mpLink(D) + " (space group " + esc(D.mp.group) + ", this mineral's observed structure)", D.mp) +
+        (D.oqmd ? "<br>" + line1("OQMD, lowest-energy entry of this composition when the table was built (structure not checked)", D.oqmd) : "<br>OQMD: no entry for this composition") +
         "<br>used here: " + (info.dftSource === "oqmd" ? "OQMD" : "Materials Project") + ". Both are 0 K formation energies; no entropy term is added, so this is not a Gibbs energy at 25 °C. Nothing is averaged or corrected.</div>";
     }
     steps.push("<b>The mineral and its formation energy</b>" + fmtFormula(sp.formula) + ", Δ<sub>f</sub>G = " + e3(sp.G) + " kJ/mol. " + from + blocksText +
@@ -732,7 +738,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
   var codeText = {}, codeShown = null;
   function codeLoad(id) {
     if (codeText[id] !== undefined) return Promise.resolve(codeText[id]);
-    return fetch(CODE[id].src + "?v=" + VER).then(function (r) { if (!r.ok) throw new Error("not found"); return r.text(); }).then(function (t) { codeText[id] = t.replace(/\r\n/g, "\n").replace(/\s+$/, ""); return codeText[id]; });
+    return fetch((CODE[id] || DATA[id]).src + "?v=" + VER).then(function (r) { if (!r.ok) throw new Error("not found"); return r.text(); }).then(function (t) { codeText[id] = t.replace(/\r\n/g, "\n").replace(/\s+$/, ""); return codeText[id]; });
   }
   // Colours one line of JavaScript: comments, equations written out for the reader, strings, numbers, keywords and function names. st.block carries an open
   // /* comment */ from one line to the next. Only for display: the text itself is never changed.
@@ -811,18 +817,191 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     $("code-data").innerHTML = "Data files the page reads: " + [["redox/obigt_thermo.csv", "the reaction database"], ["redox/measured_library.csv", "measured values from the other databases"],
       ["redox/base_crosscheck.csv", "how far the databases agree"], ["redox/ima_minerals.csv", "the IMA list with the formula used for each mineral"],
       ["redox/estimator_model.json", "the fitted numbers of the estimate"],
-      ["redox/computed_energies.csv", "computed energies (density functional theory) for minerals without oxygen that have no measured value"]].map(function (f) {
+      ["redox/computed_energies.csv", "computed energies (density functional theory) obtained from the Materials Project and OQMD, for minerals without oxygen that have no measured value"],
+      ["redox/entry_links.csv", "where each measured number is in its database's own file"]].map(function (f) {
         return '<a href="' + f[0] + '" target="_blank" rel="noopener">' + f[0].replace("redox/", "") + "</a> (" + f[1] + ")";
       }).join(", ") + ". The reaction database lacks a solid for some oxidation states, so " + MD.EXTRA_PRODUCTS.length + " measured oxides from measured_library.csv are also allowed as products (" +
       MD.EXTRA_PRODUCTS.map(function (n) { var e = S.lib.filter(function (x) { return x.name === n; })[0]; return e ? fmtFormula(e.formula) : esc(n); }).join(", ") + "); minerals.js lists them with the rule." +
       ' All of it is in the <a href="https://github.com/zakite/zakite.github.io/tree/main/redox" target="_blank" rel="noopener">public repository</a>.';
   }
+  // ------------------------------------------------------------ the data
+  // The numbers, shown to the reader like the code. Pressing the source of a number opens the data file the page reads at
+  // the row the number was read from, and says in words what that row holds: the entry, the number as the database itself
+  // lists it, and where that database is published. Nothing here computes a value used by the page.
+  var DATA = {
+    obigt: { label: "obigt_thermo.csv", what: "the reaction database: OBIGT of CHNOSZ, converted to kJ/mol", src: "redox/obigt_thermo.csv" },
+    library: { label: "measured_library.csv", what: "measured values from the other databases and from single papers", src: "redox/measured_library.csv" },
+    cross: { label: "base_crosscheck.csv", what: "what the other databases list for the minerals of the reaction database", src: "redox/base_crosscheck.csv" },
+    computed: { label: "computed_energies.csv", what: "computed (density functional theory) formation energies obtained from the Materials Project and OQMD, one column per source, with the web address of each entry", src: "redox/computed_energies.csv" },
+    links: { label: "entry_links.csv", what: "where each measured number is in its database's own published file: the entry, the number as written there, the line, and the web address", src: "redox/entry_links.csv" } };
+  // Where each database itself is published: its home, given beside the link to the entry itself (entry_links.csv), never instead of it.
+  var DB_HOME = { Thermoddem: "https://thermoddem.brgm.fr/", ThermoChimie: "https://www.thermochimie-tdb.com/", SUPCRTBL: "https://models.earth.indiana.edu",
+    MINES16: "https://geoinfo.nmt.edu/tdb", AQ17: "https://doi.org/10.2475/07.2017.01", SUPCRT16: "https://zenodo.org/record/2630820",
+    SUPCRT92: "https://doi.org/10.1016/0098-3004(92)90029-Q", LLNL: "https://www.usgs.gov/software/phreeqc-version-3/",
+    HERACLES: "https://www.psi.ch/heracles/gems-specific-heracles-database" };
+  function ext(url, html, title) { return '<a href="' + esc(url) + '" target="_blank" rel="noopener"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + html + "</a>"; }
+  function minus(t) { return esc(String(t)).replace(/-/g, "−"); }            // a number as the file writes it, with a true minus sign
+  // Which file and row a species' number was read from: null for an element or a value typed on this page.
+  function rowKey(sp) {
+    if (!sp || sp.ref === "user" || sp.ref === "element") return null;
+    if (sp.readFrom) return rowKey(sp.readFrom);            // a mineral found under another spelling: the entry it was read from
+    if (sp.ref === "dft") return { file: "computed", name: sp.name };
+    if (sp.lib) return { file: "library", name: sp.name, formula: sp.formula, db: sp.lib.db };
+    return { file: "obigt", name: sp.name, state: sp.state };
+  }
+  function rowLink(key, html) {
+    return key ? '<button type="button" class="fn" data-src="' + key.file + '" data-key="' + esc(JSON.stringify(key)) +
+      '" title="Show this entry in the data file, with the number as the database lists it">' + html + "</button>" : "";
+  }
+  function rowName(key) {            // "OBIGT, as magnetite", "Thermoddem, as Actinolite"
+    return esc(key.file === "obigt" ? "OBIGT" : key.file === "library" ? key.db : DATA[key.file].label) + ", as " + esc(key.name);
+  }
+  // entry_links.csv, made by tools/redox/build_entry_links.py: for each measured number, the entry in the database's own published file
+  // (the name it is listed under there, the number as written there, the file, the line, and the address that opens the file at the entry).
+  var LINKS = Object.create(null);
+  function loadLinks(text) {
+    MD.table(text).forEach(function (o) {
+      LINKS[o.data_file === "obigt_thermo.csv" ? "obigt|" + o.name + "|" + o.state
+        : o.data_file === "base_crosscheck.csv" ? "cross|" + o.database + "|" + o.name
+        : "library|" + o.database + "|" + o.name + "|" + o.formula] = o;
+    });
+  }
+  function entryOf(key) {            // the database's own entry for a row of obigt_thermo.csv or measured_library.csv, or null
+    return !key ? null : key.file === "obigt" ? LINKS["obigt|" + key.name + "|" + key.state] || null
+      : key.file === "library" ? LINKS["library|" + key.db + "|" + key.name + "|" + key.formula] || null : null;
+  }
+  function entryMath(L) {            // an energy as the database lists it, brought to kJ/mol: " / 1000 = −1014.235 kJ/mol"
+    var m = /(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?) (cal|J)\/mol$/.exec(L.number_listed);
+    // ## kJ/mol = J/mol / 1000        or        kJ/mol = cal/mol × 4.184 / 1000
+    return m ? (m[2] === "cal" ? " × 4.184 / 1000" : " / 1000") + " = " + num(parseFloat(m[1]) * (m[2] === "cal" ? 4.184 : 1) / 1000, 3) + " kJ/mol" : "";
+  }
+  function entryWords(L) {            // "magnetite, GfPrTr: −1014235 J/mol / 1000 = −1014.235 kJ/mol"
+    return esc(L.listed_as) + ", " + minus(L.number_listed) + entryMath(L);
+  }
+  function entryTitle(L) {            // what a pointer resting on the link shows
+    return L.database + " as published with " + L.published_with + ": " + L.listed_as + ", " + L.number_listed;
+  }
+  function entryLink(key) {            // "Ber88_1988.csv, line 40": a link that opens the database's own file at the entry; "" where no entry is known
+    var L = entryOf(key);
+    return L ? ext(L.address, esc(L.source_file) + ", line " + esc(L.line), entryTitle(L)) : "";
+  }
+  // "The database itself: Ber88_1988.csv, line 40 (OBIGT as published with CHNOSZ) lists it as magnetite, GfPrTr: ..."
+  function entryTell(key) {
+    var L = entryOf(key);
+    return L ? "The database itself: " + entryLink(key) + " (" + esc(L.database) + " as published with " + esc(L.published_with) + ") lists it as " + entryWords(L) + "." : "";
+  }
+  function paperOf(sp) {            // a value from a single paper: the address of the paper, from the doi in its library row; "" otherwise
+    var doi = sp && sp.lib && sp.lib.paper ? (/doi:\s*(10\.[^\s;,]*[^\s;,.])/.exec(sp.lib.note || "") || [])[1] : "";
+    return doi ? "https://doi.org/" + doi : "";
+  }
+  // A value that is only listed beside an answer ("Thermoddem −1012.6"): the database's name links to its own entry where one could be told.
+  function listedValue(sp, v, places) {
+    var L = !sp ? null : sp.lib ? LINKS["library|" + v.db + "|" + sp.name + "|" + sp.formula]
+      : v.db === "OBIGT" ? LINKS["obigt|" + sp.name + "|" + (sp.state || "cr")] : LINKS["cross|" + v.db + "|" + sp.name];
+    return (L ? ext(L.address, esc(v.db), L.source_file + ", line " + L.line + ": " + L.listed_as + ", " + L.number_listed +
+      (L.matched_by === "name" ? " (the entry of this name; the value here was worked out from its log K)" : "")) : esc(v.db)) + " " + num(v.G, places);
+  }
+  // A computed mineral: its own entry at the Materials Project, and its composition at OQMD (the addresses are in computed_energies.csv).
+  function mpLink(D) { return D.mp.page ? ext(D.mp.page, "entry " + esc(D.mp.num), "The page of this entry at the Materials Project") : "entry " + esc(D.mp.num); }
+  function oqmdLink(D) {
+    return D.oqmd && D.oqmd.page ? ext(D.oqmd.page, "OQMD’s entries of this composition", "The page of this composition at OQMD: its table lists every entry with its formation energy. It can take a minute to open") : "OQMD";
+  }
+  function dftWhere(D) {            // one sentence: where the two computed values were obtained, each with its link
+    return "Computed, not measured, and not calculated here. Obtained from the " + ext("https://materialsproject.org", "Materials Project") + " database (release 2026.09.28): " + mpLink(D) +
+      ", this mineral’s observed structure" + (D.oqmd ? "; and from " + ext("https://oqmd.org", "OQMD") + ": " + oqmdLink(D) + ", of which the lowest when the table was built is used (its structure is not checked; the page is slow to open)"
+        : "; OQMD has no entry for this composition") + ".";
+  }
+  function dataFind(id, lines, key) {            // the line of the column names, and the line and fields of the row asked for
+    var out = { head: null, headLine: -1, line: -1, f: null }, i, f;
+    for (i = 0; i < lines.length; i++) {
+      if (!lines[i] || lines[i].charAt(0) === "#") continue;
+      f = MR.splitCSVLine(lines[i]);
+      if (!out.head) { out.head = f; out.headLine = i; if (!key) break; continue; }
+      if (id === "obigt" ? f[0] === key.name && f[2] === key.state
+        : id === "library" ? f[0] === key.name && f[1] === key.formula && f[3] === key.db
+        : id === "cross" ? f[0] === key.name
+        : norm(f[0]) === norm(key.name)) { out.line = i; out.f = f; break; }
+    }
+    return out;
+  }
+  function valueList(text, sp) {            // "OBIGT -1014.24; Thermoddem -1012.60", each database linked to its own entry where one could be told
+    return MD.listed(text).map(function (v) { return listedValue(sp, v, 2); }).join("; ");
+  }
+  function dataTell(id, text, hit) {            // one row in words: the entry, the number as listed, and where the database is
+    var f = hit.f, G = "Δ<sub>f</sub>G ", head = "<b>" + esc(f[0]) + "</b> (" + fmtFormula(f[1]);
+    if (id === "obigt") {
+      var origin = f[7] || "", own = entryTell({ file: "obigt", name: f[0], state: f[2] });
+      return head + ", " + esc(f[2]) + "): " + G + minus(f[3]) + " kJ/mol. OBIGT reference " + esc(f[5]) + ": " + esc(f[8] || "not named") +
+        (f[6] && f[9] ? "; and " + esc(f[6]) + ": " + esc(f[9]) : "") + ". " +
+        (origin === "measured_library.csv" ? "It is not in OBIGT: it was taken into the reaction database from measured_library.csv." + (own ? " " + own : "")
+          : /^R\//.test(origin) ? "It is the reference value of the water model of CHNOSZ."
+          : !/^(?:OBIGT|Berman)\//.test(origin) ? "It is not in OBIGT: it was added to the reaction database from the publication named."
+          : own ? own + " The link opens that file on GitHub with the line marked, at the version this file was converted from."
+          : "In OBIGT itself the entry is in " + esc(origin) + ".");
+    }
+    if (id === "library") {
+      var logK = /^from log K (-?\d+(?:\.\d+)?)(.*)$/.exec(f[8] || ""), home = DB_HOME[f[3]], doi = (/doi:\s*(10\.[^\s;,]*[^\s;,.])/.exec(f[9] || "") || [])[1];
+      var mine = entryTell({ file: "library", name: f[0], formula: f[1], db: f[3] });
+      return head + ") as " + esc(f[3]) + " lists it: " +
+        (logK ? "log K " + minus(logK[1]) + ", which is " + G + minus(f[2]) + " kJ/mol" + esc(logK[2]) : G + minus(f[2]) + " kJ/mol, " + esc(f[8] || "formation energy as listed")) + ". " +
+        (f[7] === "paper" ? esc(f[9]) + "." + (doi ? " " + ext("https://doi.org/" + doi, "Open the paper") + "." : "")
+          : (mine ? mine + " The link opens that file with the entry marked, at a fixed version. " : "") +
+            "Database: " + esc((MD.DB_NAMES || {})[f[3]] || f[3]) + (home ? " (" + ext(home, "its home") + ")" : "") + "." +
+            (f[9] ? " Its own reference codes for this entry: " + esc(f[9].replace(/[;\s]+$/, "")) + "." : "")) +
+        (parseInt(f[4], 10) > 1 ? " Every database listing it, kJ/mol (each name opens that database’s own entry where one could be told): " + valueList(f[10], { lib: true, name: f[0], formula: f[1] }) + "." : "");
+    }
+    if (id === "cross") return head + "): the reaction database uses " + G + minus(f[2]) + " kJ/mol. What each database lists, kJ/mol (each name opens that database’s own entry where one could be told): " +
+      valueList(f[4], { name: f[0], state: "cr" }) + ".";
+    if (id !== "computed") return "";
+    var D = S.computed[norm(f[0])];
+    return head + ", " + esc(f[2]) + " atoms). Computed values, not measured and not calculated here. Obtained from the " + ext("https://materialsproject.org", "Materials Project") +
+      " database (release 2026.09.28): " + (D ? mpLink(D) : "entry " + esc(f[3])) + " (written " + esc(f[3]) + " in the release; space group " + esc(f[4]) + "), " + minus(f[5]) + " eV per atom = " + minus(f[6]) + " kJ/mol. " +
+      (f[8] ? "Obtained from " + ext("https://oqmd.org", "OQMD") + ": the lowest-energy entry of this composition when the table was built, " + minus(f[7]) + " eV per atom = " + minus(f[8]) + " kJ/mol (" +
+        (D ? oqmdLink(D) : "OQMD") + ": the table on that page lists every entry of the composition with its formation energy, and the page is slow to open; the number at its top is the lowest energy possible at the composition, which can belong to a mixture of other compounds" +
+        (D && D.oqmd && D.oqmd.data ? "; " + ext(D.oqmd.data, "the same entries as plain data", "OQMD’s data service: delta_e is the formation energy in eV per atom") : "") + ")" : "OQMD has no entry for this composition") +
+      ". Both are 0 K formation energies with no entropy term.";
+  }
+  function dataShow(id, key, jump) {
+    var F = DATA[id];
+    return codeLoad(id).then(function (text) {
+      var pre = $("code-pre"), box = $("code-box"), lines = text.split("\n");
+      if (reveal.on) reveal.on = false;            // reading a file takes over from the print-out; the calculation carries on
+      if (codeShown !== "data:" + id) {
+        pre.style.counterReset = "";
+        pre.innerHTML = lines.map(function (l) { return '<span class="l">' + (l.charAt(0) === "#" ? '<span class="c">' + esc(l) + "</span>" : esc(l) || " ") + "</span>"; }).join("");
+        codeShown = "data:" + id; box.scrollTop = 0;
+      }
+      document.querySelectorAll("#code-files .chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.src === id ? "true" : "false"); });
+      $("code-fns").innerHTML = "";
+      pre.querySelectorAll(".l.hit").forEach(function (l) { l.classList.remove("hit"); });
+      var hit = dataFind(id, lines, key), what = "<b>" + esc(F.label) + "</b>: " + esc(F.what) + ". " + lines.length + " lines." +
+        ' <a href="' + F.src + '" download="' + esc(F.label) + '">Download ' + esc(F.label) + "</a>";
+      if (hit.f) {
+        pre.children[hit.line].classList.add("hit");
+        pre.children[hit.headLine].classList.add("hit");            // the column names
+        what += " Showing line " + (hit.line + 1) + ". " + dataTell(id, text, hit);
+      } else if (key) what += " No entry for " + esc(key.name) + " was found in this file.";
+      $("code-what").innerHTML = what;
+      if (hit.f) box.scrollTop = Math.max(0, pre.children[hit.line].offsetTop - 28);
+      if (jump) $("code").scrollIntoView({ behavior: "smooth", block: "start" });
+    }).catch(function () { $("code-what").textContent = "The file could not be loaded."; });
+  }
   function codeSetup() {
     $("code-files").innerHTML = Object.keys(CODE).map(function (id) {
       return '<button type="button" class="chip" data-file="' + id + '" aria-pressed="false" title="' + esc(CODE[id].what) + '">' + esc(CODE[id].label) + "</button>";
+    }).join("") + Object.keys(DATA).map(function (id) {
+      return '<button type="button" class="chip" data-src="' + id + '" aria-pressed="false" title="' + esc(DATA[id].what) + '">' + esc(DATA[id].label) + "</button>";
     }).join("");
     codeData();
     document.addEventListener("click", function (e) {
+      var d = e.target.closest("[data-src]");
+      if (d) {            // the source of a number, or a data file: open the file, at the row if one is named
+        var key = null;
+        try { key = d.dataset.key ? JSON.parse(d.dataset.key) : null; } catch (err) { key = null; }
+        if (!d.closest("#code")) $("code").open = true;
+        dataShow(d.dataset.src, key, !d.closest("#code"));
+        return;
+      }
       var b = e.target.closest("[data-file]");
       if (!b) return;
       if (!b.closest("#code")) $("code").open = true;
@@ -991,22 +1170,25 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var banner = "";
     if (info) {
       // What the formation energy is, where it is from, and the values each database lists: data only, no assumed error.
-      var spanList = info.span ? info.span.list.map(function (x) { return esc(x.db) + " " + num(x.G, 1); }).join("; ") : "";
+      var spanList = info.span ? info.span.list.map(function (x) { return listedValue(sp.readFrom || sp, x, 1); }).join("; ") : "";
       var L = info.lib, text;
       var spread = info.span ? " Databases listing it: " + spanList + " kJ/mol."
         : L && L.paper ? " No other source lists this composition, so the redox value has no \u00b1."
         : " Only one value is listed, so no \u00b1 is given.";
       if (info.basis === "element") text = "Native element: its formation energy is zero by definition.";
-      else if (info.basis === "dft") text = "<b>No measured formation energy.</b> Computed (density functional theory): " + (info.dftSource === "oqmd"
-          ? "OQMD, lowest-energy entry of this composition, structure not checked"
-          : "Materials Project entry " + esc(info.dft.mp.id) + ", this mineral\u2019s observed structure (space group " + esc(info.dft.mp.group) + ")") +
-        ", \u0394<sub>f</sub>E " + num(sp.G, 1) + " kJ/mol at 0 K, no entropy term. Pick the source above.";
+      else if (info.basis === "dft") text = "<b>No measured formation energy.</b> This is a computed value (density functional theory), obtained from " + (info.dftSource === "oqmd"
+          ? ext("https://oqmd.org", "OQMD") + ": the lowest-energy entry of this composition when the table was built, structure not checked (" + oqmdLink(info.dft) + ")"
+          : "the " + ext("https://materialsproject.org", "Materials Project") + " database: " + mpLink(info.dft) + ", this mineral\u2019s observed structure (space group " + esc(info.dft.mp.group) + ")") +
+        ". \u0394<sub>f</sub>E " + num(sp.G, 1) + " kJ/mol at 0 K, no entropy term. Pick the source above.";
       else if (info.basis === "spelling") text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol, listed in the database as " + esc(info.twin) + "." + spread;
       else text = "Measured: \u0394<sub>f</sub>G " + num(sp.G, 1) + " kJ/mol" + (L ? " from " + esc(L.db) +
         (L.paper ? ", a single paper rather than a database: " + esc(L.conversion) : L.evaluated ? "" : ", an older compilation") : "") + "." + spread;
       text += (info.range && info.range.flip ? " The databases disagree enough to change which reaction applies." : "") +
         (info.flags || []).filter(function (f) { return info.basis !== "dft" || !/^computed \(DFT\)/.test(f); })
           .map(function (f) { return " " + esc(f.charAt(0).toUpperCase() + f.slice(1)) + "."; }).join("");
+      var bKey = rowKey(sp), bCross = info.basis === "measured" && crossOf(sp) ? { file: "cross", name: sp.name } : null;
+      text += (entryOf(bKey) ? " The number in the database itself: " + entryLink(bKey) + "." : paperOf(sp) ? " The paper itself: " + ext(paperOf(sp), esc(sp.lib.db)) + "." : "") +
+        (bKey ? " " + rowLink(bKey, "See where this number comes from") : "") + (bCross ? " " + rowLink(bCross, "See what each database lists") : "");
       banner = '<div class="' + (info.basis === "measured" || info.basis === "library" ? "fine" : "note") + '">' + text + "</div>";
     }
     var zAttr = pr.zone ? ' data-z="' + pr.zone + '"' : "";
@@ -1169,15 +1351,17 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     if (s.ref === "user") return ["added by hand", esc(c)];
     if (s.ref === "estimate") return ["none: estimated from the formula", "not measured"];
     if (s.ref === "dft") {            // one source, the one picked: nothing averaged, nothing corrected
-      var oq = /^OQMD/.test(c);
-      return [(oq ? "OQMD" : "Materials Project") + "<small>computed at 0 K, no entropy term, not corrected; not measured</small>",
+      var oq = /^OQMD/.test(c), D = S.computed[norm(s.name)];
+      return [(oq ? "OQMD" : "Materials Project") + "<small>computed at 0 K, no entropy term, not corrected; not measured" + (D ? "; " + (oq ? oqmdLink(D) : mpLink(D)) : "") + "</small>",
         esc(c.replace(/; not measured$/, "")) + "<br>" + (oq ? "Saal et al. (2013) JOM 65, 1501; Kirklin et al. (2015) npj Comput. Mater. 1, 15010" : "Jain et al. (2013) APL Mater. 1, 011002")];
     }
     if (s.ref === "stand-in") return ["stand-in, not measured for this mineral", esc(c)];
     if (s.ref === "moved") return ["measured, brought to the ideal formula", esc(c)];
-    if (s.lib && s.lib.paper) return [esc(s.lib.db) + "<small>a single paper, not a database</small>", esc(s.lib.note)];
-    if (s.lib) return [esc(s.lib.db) + (s.lib.n > 1 ? "<small>also in: " + esc(s.lib.all) + "</small>" : ""), esc((MD.DB_NAMES || {})[s.lib.db] || c)];
-    return ["OBIGT (CHNOSZ; Dick 2019)", esc(c) + ' <span class="hint">[' + esc(s.ref) + "]</span>"];
+    var own = entryLink(rowKey(s));
+    own = own ? "<small>" + own + "</small>" : "";
+    if (s.lib && s.lib.paper) return [esc(s.lib.db) + "<small>a single paper, not a database" + (paperOf(s) ? "; " + ext(paperOf(s), "the paper") : "") + "</small>", esc(s.lib.note)];
+    if (s.lib) return [esc(s.lib.db) + (s.lib.n > 1 ? "<small>also in: " + esc(s.lib.all) + "</small>" : "") + own, esc((MD.DB_NAMES || {})[s.lib.db] || c)];
+    return ["OBIGT (CHNOSZ; Dick 2019)" + own, esc(c) + ' <span class="hint">[' + esc(s.ref) + "]</span>"];
   }
 
   function renderSources(sp, res, pr) {
@@ -1190,7 +1374,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       .sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
     $("sources-out").innerHTML = '<div class="scroll"><table class="sources"><thead><tr><th>Species</th><th>Formula</th><th class="num">&Delta;<sub>f</sub>G (kJ/mol)</th><th>Source</th><th>Publication</th></tr></thead><tbody>' +
       rows.map(function (s) {
-        return "<tr><td>" + esc(s.name) + "</td><td>" + fmtFormula(s.formula) + '</td><td class="num">' + num(s.G, 3) + "</td><td>" + sourceParts(s).join("</td><td>") + "</td></tr>";
+        return "<tr><td>" + (rowLink(rowKey(s), esc(s.name)) || esc(s.name)) + "</td><td>" + fmtFormula(s.formula) + '</td><td class="num">' + num(s.G, 3) + "</td><td>" + sourceParts(s).join("</td><td>") + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
 
@@ -1275,6 +1459,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       var h2 = withH2(res, r.span, r.range);            // the reaction with H2 has its own column
       var src = r.basis === "library" ? "measured" : r.basis === "spelling" ? "measured (" + esc(r.twin) + ")"
         : r.basis === "dft" ? "<b>computed</b> <small>" + (r.dftSource === "oqmd" ? "OQMD" : "Materials Project") + ", 0 K</small>" : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
+      var at = sourceAddress(r);
+      if (at) src += " " + ext(at, "entry", "The entry this formation energy was read from");
       return "<tr><td>" + esc(label(r)) + (entry(r) ? " <small>(" + esc(entry(r)) + ")</small>" : "") + "</td><td>" + fmtFormula(r.show || sp.formula) + '</td><td class="num"><b>' + (d ? signed(res.number, 1) : "0") + "</b>" + pm +
         '</td><td class="num">' + (d ? signed(res.number / MR.F, 3) + (pmv !== null ? ' <span class="pm">\u00b1' + (pmv / MR.F > 0 && pmv / MR.F < 0.0005 ? "<0.001" : (pmv / MR.F).toFixed(3)) + "</span>" : "") : "0") + '</td><td class="num">' + (h2 ? "<b>" + signed(h2.v, 1) + "</b>" + (h2.pm !== null ? ' <span class="pm">\u00b1' + pmText(h2.pm) + "</span>" : "") : "") + "</td><td>" + src + (res.role === "inert" ? "<small>inert in water</small>" : "") + "</td></tr>";
     }).join("");
@@ -1320,6 +1506,14 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     return "sign not settled: from " + signed(lo, 1) + " to " + signed(hi, 1) + " across the formation energies the databases list";
   }
 
+  // The web address of the entry a mineral's formation energy was read from: the database's own file at the line of the entry
+  // (entry_links.csv), for a computed value the entry's page (computed_energies.csv), for a single paper the paper. "" where there is none.
+  function sourceAddress(r) {
+    if (!r || !r.sp) return "";
+    if (r.basis === "dft") return r.dft ? (r.dftSource === "oqmd" && r.dft.oqmd ? r.dft.oqmd.page : r.dft.mp.page) || "" : "";
+    var L = entryOf(rowKey(r.sp));
+    return L ? L.address : paperOf(r.sp);
+  }
   function csvText() {            // the export: one signed redox value per mineral, against O2
     var b = S.batch, q = function (v) {
       v = v === null || v === undefined ? "" : String(v);
@@ -1337,22 +1531,23 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       "# A note starting 'sign not settled' means the value changes sign between the formation energies the databases list: treat the sign of that mineral as unknown. 'class not settled' means that with one of those values the mineral would be inert.",
       "# One row per mineral, computed for its ideal IMA formula (solid solutions as the end member the name stands for). Where the databases measured the mineral only at another water content or composition, the value is for that measured compound, the formula column gives its formula, and the note says so; nothing is shifted to the ideal formula.",
       "# mineral_plain is the name without accents or Greek letters, for matching against other lists. ima_mineral says 'older name' for a name the July 2026 IMA list no longer carries.",
-      ["mineral", "formula", "class", "redox_value_kJ_per_mol_e", "redox_value_V", "electrons", "plus_minus_kJ_per_mol_e", "plus_minus_V", "redox_value_vs_H2_kJ_per_mol_e", "vs_H2_plus_minus_kJ_per_mol_e", "basis", "source", "note", "ima_mineral", "database_entry", "change_in_water_kJ_per_mol", "mineral_plain"].join(",")];
+      "# source_link opens the entry the formation energy was read from: for a measured value, the database's own published file at the line of the entry; for a computed value, the mineral's entry at the Materials Project, or its composition at OQMD; for a value from a single paper, the paper. It is empty where there is nothing on the web to open (a printed handbook, a native element, a value added by hand).",
+      ["mineral", "formula", "class", "redox_value_kJ_per_mol_e", "redox_value_V", "electrons", "plus_minus_kJ_per_mol_e", "plus_minus_V", "redox_value_vs_H2_kJ_per_mol_e", "vs_H2_plus_minus_kJ_per_mol_e", "basis", "source", "note", "ima_mineral", "database_entry", "change_in_water_kJ_per_mol", "mineral_plain", "source_link"].join(",")];
     var who = function (r) { return r.ima || (r.sp ? r.sp.name : r.input); }, yes = function (r) { return r.ima ? (r.older ? "older name" : "yes") : "no"; };
     b.rows.forEach(function (r) {
-      if (r.status !== "computed") { lines.push([who(r), "", "", "", "", "", "", "", "", "", "no formation energy yet", "", r.reason, yes(r), "", "", plain(who(r))].map(q).join(",")); return; }
-      if (r.inertOnly) { lines.push([who(r), r.formula, "", "", "", "", "", "", "", "", "no formation energy yet", "", "no element changes oxidation state in water", yes(r), "", "", plain(who(r))].map(q).join(",")); return; }
+      if (r.status !== "computed") { lines.push([who(r), "", "", "", "", "", "", "", "", "", "no formation energy yet", "", r.reason, yes(r), "", "", plain(who(r)), ""].map(q).join(",")); return; }
+      if (r.inertOnly) { lines.push([who(r), r.formula, "", "", "", "", "", "", "", "", "no formation energy yet", "", "no element changes oxidation state in water", yes(r), "", "", plain(who(r)), ""].map(q).join(",")); return; }
       var sp = r.sp, res = r.res, d = res.fuel || res.oxidant || res.deep;
       var basis = r.basis === "library" ? "measured" : r.basis === "spelling" ? "measured (database spells it " + r.twin + ")"
         : r.basis === "dft" ? "computed by density functional theory, 0 K formation energy, no entropy term, not corrected"
         : r.basis === "element" ? "native element" : sp.ref === "user" ? "added by hand" : "measured";
-      var source = r.basis === "dft" ? (r.dftSource === "oqmd" ? "OQMD (lowest entry of this composition)" : "Materials Project " + (r.dft ? r.dft.mp.id + " " + r.dft.mp.group : ""))
+      var source = r.basis === "dft" ? (r.dftSource === "oqmd" ? "OQMD (lowest entry of this composition when the table was built)" : "Materials Project " + (r.dft ? r.dft.mp.num + " " + r.dft.mp.group : ""))
         : r.basis === "library" ? sp.lib.db + (sp.lib.paper ? " (single paper)" : sp.lib.evaluated ? "" : " (older compilation)") : r.basis === "element" ? "" : sp.ref;
       var c = b.cond, E = d ? (res.fuel ? res.fuel.E : res.oxidant ? res.oxidant.E : res.deep.E) : null, h2 = withH2(res, r.span, r.range), pmc = errOf(r.span, res, r.range);
       var real = r.from ? r.from.name + " [" + r.from.formula + "]" : !/^(estimate|stand-in|element|dft)$/.test(sp.ref) && r.ima && norm(sp.name) !== norm(r.ima) ? sp.name : "";
       lines.push([who(r), r.show || sp.formula, res.role, d ? r4(res.number) : 0, d ? r4(res.number / MR.F) : 0, d ? r4(d.n) : "", d && pmc !== null ? r4(pmc) : "", d && pmc !== null ? Math.round(pmc / MR.F * 1e5) / 1e5 : "", h2 ? r4(h2.v) : "", h2 && h2.pm !== null ? r4(h2.pm) : "", basis, source,
         (r.range && r.range.flip ? [unsettled(r.range)] : []).concat(res.notes.map(function (t) { return placeholder(r.flags) ? t.replace(/, releasing [\d.]+ kJ\/mol/, "") : t; }), r.flags || []).join("; "), yes(r), real,
-        res.breakdown && res.breakdown.known && !placeholder(r.flags) ? Math.round(-res.breakdown.dG * 10) / 10 : "", plain(who(r))].map(q).join(","));
+        res.breakdown && res.breakdown.known && !placeholder(r.flags) ? Math.round(-res.breakdown.dG * 10) / 10 : "", plain(who(r)), sourceAddress(r)].map(q).join(","));
     });
     return lines.join("\n") + "\n";
   }
@@ -1395,13 +1590,15 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
     var imaReady = fetch("redox/ima_minerals.csv?v=" + VER).then(function (r) { return r.ok ? r.text() : ""; })
       .catch(function () { return ""; });             // without it only the measured minerals can be looked up by name
     var dftReady = fetch("redox/computed_energies.csv?v=" + VER).then(function (r) { return r.ok ? r.text() : ""; })
-      .catch(function () { return ""; });             // without it those minerals fall back on the formula estimate
+      .catch(function () { return ""; });             // without it those minerals have no value
+    var linksReady = fetch("redox/entry_links.csv?v=" + VER).then(function (r) { return r.ok ? r.text() : ""; })
+      .catch(function () { return ""; });             // without it a source is still named, only without the link to its own entry
     fetch("redox/obigt_thermo.csv?v=" + VER).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.text();
     }).then(function (text) {
       return modelReady.then(function (model) { S.model = model; return libReady; })
-        .then(function (lib) { return crossReady.then(function (cross) { return imaReady.then(function (ima) { return dftReady.then(function (dft) { return [text, lib, cross, ima, dft]; }); }); }); });
+        .then(function (lib) { return crossReady.then(function (cross) { return imaReady.then(function (ima) { return dftReady.then(function (dft) { return linksReady.then(function (links) { return [text, lib, cross, ima, dft, links]; }); }); }); }); });
     }).then(function (both) {
       var text = both[0], loaded = MR.loadDatabase(text);
       S.base = loaded.species; S.water = loaded.water;
@@ -1410,6 +1607,7 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       try { loadCross(both[2]); } catch (e) { S.cross = Object.create(null); }
       try { loadIma(both[3]); } catch (e) { S.ima = Object.create(null); S.imaList = []; }
       try { loadComputed(both[4]); } catch (e) { S.computed = Object.create(null); S.computedByComp = Object.create(null); }
+      try { loadLinks(both[5]); } catch (e) { LINKS = Object.create(null); }
       (readStore(STORE_USER, []) || []).forEach(function (u) {
         try { addUser(u.name, u.formula, u.G, u.source, true, true); } catch (e) { /* skip a saved row that no longer reads */ }
       });
@@ -1418,7 +1616,8 @@ ol.method { margin: 0; padding-left: 1.2em; display: flex; flex-direction: colum
       var papers = S.lib.filter(function (s) { return s.lib.paper; }).length;
       $("db-info").innerHTML = "Data: OBIGT (CHNOSZ; Dick 2019) and nine other published databases (WATEQ4F and MINTEQA2 not used)" +
         (papers ? ", plus " + papers + " value" + (papers > 1 ? "s" : "") + " from single published papers" : "") + ", " +
-        (solids + S.lib.length).toLocaleString("en-US") + " solids with measured values. The source of each value is listed with the answer." +
+        (solids + S.lib.length).toLocaleString("en-US") + " solids with measured values. The source of each value is listed with the answer, with a link to its entry in the database\u2019s own file." +
+        ' Computed values are obtained from the <a href="https://materialsproject.org" target="_blank" rel="noopener">Materials Project</a> (release 2026.09.28) and <a href="https://oqmd.org" target="_blank" rel="noopener">OQMD</a>; each links to the mineral\u2019s own entry.' +
         (S.imaList.length ? " Mineral names and formulas: the IMA-CNMNC master list of July 2026, " + S.imaList.filter(function (e) { return !e.older; }).length.toLocaleString("en-US") +
           " species (CC BY-SA 3.0). " + S.imaList.filter(function (e) { return e.older; }).length + " older names are kept so they can still be looked up." : "");
       render();
